@@ -1,4 +1,7 @@
-{ config, inputs, ... }: {
+{ config, inputs, ... }:
+let
+  c = config.constants;
+in {
   flake.nixosModules.noctalia = { pkgs, ... }: {
     imports = [ inputs.noctalia.nixosModules.default ];
 
@@ -9,19 +12,19 @@
     };
   };
 
-  flake.homeModules.noctalia = { pkgs, ... }: {
+  flake.homeModules.noctalia = { config, pkgs, ... }: {
     imports = [ inputs.noctalia.homeModules.default ];
 
     programs.noctalia.enable = true;
     programs.noctalia.settings = {
       shell.launch_apps_as_systemd_services = true;
       shell.greeter_sync.auto_sync = true;
-      shell.font_family = config.constants.font.sans;
+      shell.font_family = c.font.sans;
       shell.panel.control_center_placement = "floating";
 
       shell.screenshot = {
         save_to_file         = true;
-        directory            = config.constants.screenshots;
+        directory            = "${config.home.homeDirectory}/Screenshots";
         format               = "png";
         copy_to_clipboard    = true;
         freeze_screen        = true;
@@ -39,10 +42,10 @@
       };
       
       theme = {
-        mode = config.constants.theme.mode;
+        mode = c.theme.mode;
         shell_mode = "follow";
         source = "builtin";
-        builtin = config.constants.theme.builtinSource;
+        builtin = c.theme.builtinSource;
         sync_color_scheme = true;
 
         templates = {
@@ -56,7 +59,7 @@
       wallpaper = {
         enabled = true;
         fill_mode = "crop";
-        directory = config.constants.wallpapers;
+        directory = "${./wallpapers}";
         transition = [ "fade" ];
         automation = {
           enabled = true;
@@ -103,7 +106,7 @@
           scale              = 1.0;
           font_scale         = 1.0;
           font_weight        = 500;
-          font_family        = config.constants.font.sans;
+          font_family        = c.font.sans;
 
           capsule_group = [
             {
@@ -144,4 +147,3 @@
     };
   };
 }
-

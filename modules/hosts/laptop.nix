@@ -1,73 +1,38 @@
-{ inputs, self, config, ... }: {
+{ inputs, self, config, ... }:
+let
+  h = config.constants.hosts.laptop;
+in {
+  # Named after the hostname, so `nh os switch` / `nixos-rebuild --flake .` find it
+  flake.nixosConfigurations.${h.hostName} = inputs.nixpkgs.lib.nixosSystem {
+    modules = with self.nixosModules; [
+      # Profiles
+      common
+      desktop
 
-  flake.nixosConfigurations.laptop = inputs.nixpkgs.lib.nixosSystem {
-    modules = (with self.nixosModules; [
-      # Meta
-      defaults
-      home-manager
-      lix
-      nur
-
-      # Security
-      auth
-      connection
-
-      # Desktop
-      emacs
-      kDrive
-      obs
-      packages
-
-      # System
+      # Disk
       diskoLaptop
-      font
       impermanence
-      input
-      keyd
-      printing
-      shell
-      virtualisation
-      xdg
 
-      # Noctalia
-      noctalia-greeter
-      umbriel
-      noctalia
+      # Users
+      user-jrrom
+      user-gamer
 
       laptopModule
-    ]);
+    ];
   };
 
-  flake.nixosModules.laptopModule = { pkgs, ... }: {
+  flake.nixosModules.laptopModule = { ... }: {
     imports = [ ./_hardware/hardwareLaptop.nix ];
 
-    time.timeZone = config.constants.admin.timeZone;
+    networking.hostName = h.hostName;
+    networking.hostId   = h.hostId;
+
+    time.timeZone = h.timeZone;
     i18n = {
-      defaultLocale = config.constants.admin.defaultLocale;
-      extraLocales = config.constants.admin.extraLocales;
-    };
-    users.users.${config.constants.admin.username} = {
-      hashedPasswordFile = "/persistence/passwords/${config.constants.admin.username}";
-      isNormalUser = true;
-      extraGroups = [
-        "wheel" "networkmanager" "floppy" "audio" "cdrom" "video"
-        "usb" "users" "plugdev" "pipewire" "docker" "libvirt"
-        "scanner" "lp"
-      ];
+      defaultLocale = h.defaultLocale;
+      extraLocales  = h.extraLocales;
     };
 
     system.stateVersion = "25.05";
-
-    home-manager.users.${config.constants.admin.username} = {
-      home.stateVersion = "25.05";
-      imports = with self.homeModules; [
-        firefox
-
-        # Noctalia
-        umbriel
-        noctalia
-        gui
-      ];
-    };
   };
 }

@@ -7,7 +7,7 @@ in
 { inputs, ... }: {
   flake.nixosModules.xdg = { pkgs, ... }: {
     environment.sessionVariables = {
-      QT_QPA_PLATFORM = "wayland";
+      QT_QPA_PLATFORM = "wayland;xcb";
 
       ANDROID_USER_HOME = "${XDG_DATA_HOME}/android";
       ANDROID_AVD_HOME  = "${XDG_DATA_HOME}/android/avd";

@@ -1,3 +1,4 @@
+
 #+TITLE:jrrom's Emacs Configuration
 #+PROPERTY: header-args:emacs-lisp :tangle config.el
 
@@ -186,8 +187,9 @@ Some basic font setup.
 My Emacs theme! Using Noctalia for the time being.
 #+begin_src emacs-lisp
 (setq custom-safe-themes t)
-(add-to-list 'custom-theme-load-path "{{config.constants.configHome}}/emacs/themes")
-(load-theme 'noctalia)
+
+(add-to-list 'custom-theme-load-path
+             (expand-file-name "emacs/themes" (or (getenv "XDG_CONFIG_HOME") "~/.config")))
 #+end_src
 ** Which Key
 Shows keybindings!
@@ -726,10 +728,10 @@ I am using this strange code snippet that I got online.
 ** Systems
 #+begin_src emacs-lisp
 (use-package c-ts-mode
-  :hook
-  (c-ts-mode . (lambda ()
-                 (c-ts-mode-set-style 'k&r)
-                 (setq c-ts-mode-indent-offset 4))))
+  :ensure nil
+  :custom
+  (c-ts-mode-indent-style 'k&r)
+  (c-ts-mode-indent-offset 4))
 #+end_src
 ** TEX
 #+begin_src emacs-lisp
@@ -857,11 +859,23 @@ Huge thanks to [[https://github.com/kwpav/dotfiles/blob/master/emacs.org#org-bab
    ("C-c n d" . denote-dired)
    ("C-c n g" . denote-grep))
   :config
-  (setq denote-directory (expand-file-name "{{config.constants.denotePath}}"))
+  (setq denote-directory (expand-file-name "{{config.constants.emacs.denoteDir}}"))
   ;; Make it nicer to view file names
   (denote-rename-buffer-mode 1))
 #+end_src
 
+
+* Misc
+** Reading
+Can read PDFs, ePUBs, etc.
+#+begin_src emacs-lisp
+(use-package emureader
+  :ensure t)
+#+end_src
+** GPTEL
+#+begin_src emacs-lisp
+(setq auth-sources '("{{secrets.authinfo}}"))
+#+end_src
 
 * Functions
 ** Delete other windows and buffers

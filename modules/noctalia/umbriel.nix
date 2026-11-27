@@ -1,17 +1,20 @@
-{ inputs, config, ... }: {
+{ inputs, config, ... }:
+let
+  c = config.constants;
+in {
   flake.nixosModules.umbriel = { pkgs, ... }: {
     imports = [ inputs.umbriel.nixosModules.default ];
     
     programs.umbriel.enable = true;
   };
 
-  flake.homeModules.umbriel = { pkgs, ... }: {
+  flake.homeModules.umbriel = { config, pkgs, ... }: {
     imports = [ inputs.umbriel.homeModules.default ];
 
     programs.umbriel.enable = true;
     programs.umbriel.settings = {
       general = {
-        autostart = [ "firefox" "strawberry" "keepassxc" "kDrive"];
+        # autostart is set per user (modules/users/*.nix)
         xwayland  = true;
         xwayland_native_resolution = true;
         xwayland_xsettings = true; # Umbriel manages X
@@ -21,7 +24,7 @@
       };
 
       include.optional.files = [
-        "${config.constants.configHome}/umbriel/noctalia.toml"
+        "${config.xdg.configHome}/umbriel/noctalia.toml"
       ];
         
       appearance = {
@@ -30,7 +33,7 @@
       };
 
       layout = {
-        gap = config.constants.theme.gap;
+        gap = c.theme.gap;
         mode = "scrolling";
         extent_presets = [0.25 0.333 0.5 0.667 0.75 ];
         scrolling.default_extent_fraction = 0.667;
@@ -113,4 +116,3 @@
     };
   };
 }
-

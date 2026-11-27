@@ -1,67 +1,52 @@
-{ inputs, self, config, ... }: {
+{ inputs, self, config, ... }:
+let
+  h = config.constants.hosts.oracle;
+in {
+  flake.nixosConfigurations.${h.hostName} = inputs.nixpkgs.lib.nixosSystem {
+    modules = with self.nixosModules; [
+      # Profiles
+      common
+      server
 
-  flake.nixosConfigurations.oracle = inputs.nixpkgs.lib.nixosSystem {
-    modules = (with self.nixosModules; [
-      lix
-
+      # Disk
       diskoOracle
-      n8n
-      openssh
-      uptime-kuma
+
+      # Services
       gotify
       homepage-dashboard
       karakeep
-      serverDefaults
+      n8n
       stirling-pdf
-      
+      uptime-kuma
+
+      # Users
+      user-aristillus
+
       oracleModule
-    ]);
+    ];
   };
 
-  flake.nixosModules.oracleModule = { pkgs, lib, ... }: {
+  flake.nixosModules.oracleModule = { lib, ... }: {
     imports = [ ./_hardware/hardwareOracle.nix ];
-    
-    nixpkgs.config.allowUnfree = true;
 
-    networking.hostName = config.constants.server.hostName;
-    networking.useDHCP = lib.mkDefault true;
+    networking.hostName = h.hostName;
+    networking.useDHCP  = lib.mkDefault true;
 
-    boot.loader.systemd-boot.enable = true;
-    boot.loader.efi.canTouchEfiVariables = true;
-    security.sudo.wheelNeedsPassword = false;
-
-    users.mutableUsers = false;
-    users.users.root = {
-      openssh.authorizedKeys.keys = config.constants.server.authorizedKeys;
-    };
-
-    time.timeZone = config.constants.server.timeZone;
+    time.timeZone = h.timeZone;
     i18n = {
-      defaultLocale = config.constants.server.defaultLocale;
-      extraLocales = config.constants.server.extraLocales;
+      defaultLocale = h.defaultLocale;
+      extraLocales  = h.extraLocales;
     };
 
-    users.users.${config.constants.server.username} = {
-      isNormalUser = true;
-      extraGroups = [
-        "wheel" "networkmanager" "floppy" "audio" "cdrom" "video"
-        "usb" "users" "plugdev" "pipewire" "docker" "libvirt"
-        "scanner" "lp"
-      ];
-    };
+    users.users.root.openssh.authorizedKeys.keys = h.authorizedKeys;
 
-    # Networking
     networking.firewall = {
       trustedInterfaces = [ "tailscale0" ];
       checkReversePath  = "loose";
-      allowedTCPPorts   = config.constants.server.allowedPorts;
+      allowedTCPPorts   = h.allowedPorts;
     };
 
-    # Services
-    services.tailscale = {
-      enable = true;
-      useRoutingFeatures = "server";
-    };
+    services.tailscale.useRoutingFeatures = "server";
 
     system.stateVersion = "25.05";
   };

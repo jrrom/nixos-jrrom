@@ -7,15 +7,11 @@
     # Boot
     #  boot.zfs.devNodes = "/dev/"; uncomment for VirtIO disk
     boot = {
-      loader.systemd-boot.enable = true;
-      loader.efi.canTouchEfiVariables = true;
-
       zfs.requestEncryptionCredentials = true;   
       zfs.forceImportRoot = false;
       supportedFilesystems = [ "zfs" ];
       
       initrd.supportedFilesystems = [ "zfs" ];
-      initrd.systemd.enable = true;
     };
     
     services.zfs.autoScrub = {
@@ -34,8 +30,8 @@
       unitConfig.DefaultDependencies = "no";
       serviceConfig.Type = "oneshot";
       script = ''
-      zfs rollback -r zroot/root@blank && echo "rollback complete"
-    '';
+        zfs rollback -r zroot/root@blank && echo "rollback complete"
+      '';
     };
     
     environment.persistence."/persistence" = {
@@ -51,13 +47,18 @@
         "/var/lib/systemd/coredump"
         "/etc/NetworkManager/system-connections"
         "/var/lib/tailscale"
-        "/etc/claude-code/"
+        "/etc/claude-code"
+        "/var/lib/libvirt"
+        "/var/lib/systemd/timers"
+        "/var/lib/NetworkManager"
+        "/var/lib/systemd/rfkill"
+        "/var/lib/upower"
+        "/var/lib/AccountsService"
+        "/var/lib/cups"
       ];
       files = [
         "/etc/machine-id"
       ];
     };
-
-    users.users.root.hashedPasswordFile = "/persistence/passwords/root";
   };
 }

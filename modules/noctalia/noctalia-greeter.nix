@@ -4,7 +4,7 @@
 
     services.displayManager.noctalia-greeter = {
       enable = true;
-      passwordless-sync-users = [ config.constants.admin.username ];
+      passwordless-sync-users = [ config.constants.admin ];
       settings = {
         cursor = {
           theme = config.constants.cursor.name;
@@ -12,11 +12,10 @@
           path = pkgs.${config.constants.cursor.pkg};
         };
 
-        user.default = config.constants.admin.username;
+        user.default = config.constants.admin;
         appearance.scheme = "Gruvbox";
         theme_mode = "dark";
       };
     };
   };
 }
-

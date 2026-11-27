@@ -6,8 +6,6 @@
     };
 
     networking = {
-      hostName = config.constants.admin.username;
-      hostId = config.constants.admin.hostId;
       networkmanager.enable = true;
       networkmanager.wifi.powersave = true;
       firewall.enable = true;
@@ -21,6 +19,5 @@
       alsa.support32Bit = true;
       pulse.enable = true;
     };
-
   };
 }

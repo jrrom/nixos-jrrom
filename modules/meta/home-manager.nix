@@ -1,15 +1,15 @@
-{ self, inputs, ... }: {
-
-  # This is your module that imports and configures home-manager
-  flake.nixosModules.home-manager = { pkgs, ... }: {
-    imports = [
-      inputs.home-manager.nixosModules.default # import official home-manager NixOS module
-    ];
+{ inputs, self, ... }: {
+  flake.nixosModules.home-manager = { ... }: {
+    imports = [ inputs.home-manager.nixosModules.default ];
 
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
+
+      # Every home-manager user gets all of these
+      sharedModules = with self.homeModules; [
+        { home.stateVersion = "25.05"; }
+      ];
     };
   };
-
 }

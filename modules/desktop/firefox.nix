@@ -1,22 +1,27 @@
-{ inputs, config, lib, ... }: {
-  flake.homeModules.firefox = { pkgs, ... }: {
+{ inputs, config, lib, ... }:
+let
+  c = config.constants;
+in  
+
+{
+  flake.homeModules.firefox = { config, pkgs, ... }: {
     programs.firefox = {
       enable = true;
       package = pkgs.firefox;
-      languagePacks = config.constants.firefox.pack;
-      configPath = config.constants.firefox.path;
+      languagePacks = c.firefox.pack;
+      configPath = ".config/mozilla/firefox";
 
       nativeMessagingHosts = [ pkgs.tridactyl-native ];
 
-      profiles.${config.constants.admin.username} = {
+      profiles.${config.home.username} = {
         isDefault = true;
         search = {
-          order = config.constants.firefox.search;
-          default = config.constants.firefox.default;
+          order = c.firefox.search;
+          default = c.firefox.default;
           force = true;
         };
         settings = {
-          "browser.startup.homepage" = config.constants.firefox.page;
+          "browser.startup.homepage" = c.firefox.homepage;
           "browser.newtab.url" = "about:blank";
           "browser.newtabpage.enabled" = false;
           

@@ -3,10 +3,8 @@
     programs.fish = {
       enable = true;
       interactiveShellInit = ''
-      set -g fish_greeting
-
-      direnv hook fish | source  
-    '';
+        set -g fish_greeting
+      '';
       generateCompletions = true;
       shellAliases = {
         z    = "zoxide";
@@ -16,10 +14,6 @@
     };
 
     # Environments
-    services.tailscale = {
-      enable =  true;
-    };
-
     programs.direnv = {
       enable = true;
       enableFishIntegration = true;
@@ -34,14 +28,6 @@
       enable = true;
     };
 
-    programs.git = {
-      enable = true;
-      config = {
-        user = {
-          email = config.constants.admin.gitEmail;
-          name  = config.constants.admin.gitName;
-        };
-      };
-    };
+    programs.git.enable = true; # identity is per user (modules/users/*.nix)
   };
 }
