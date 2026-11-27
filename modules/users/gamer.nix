@@ -1,20 +1,15 @@
-{ self, ... }:
-let
-  name = "gamer";
-in {
-  flake.nixosModules.user-gamer = { config, ... }: {
-    sops.secrets."${name}-password".neededForUsers = true;
+{ ... }:
+{
+  flake.nixosModules.gamer = { config, ... }: {
+    sops.secrets.gamer-password.neededForUsers = true;
 
-    users.users.${name} = {
+    users.users.gamer = {
       isNormalUser = true;
-      hashedPasswordFile = config.sops.secrets."${name}-password".path;
+      hashedPasswordFile = config.sops.secrets.gamer-password.path;
       extraGroups = [ "networkmanager" ];
     };
 
-    home-manager.users.${name} = {
-      imports = with self.homeModules; [
-        desktop
-      ];
-    };
+    # Declared so the user still gets every aspect's home half (sharedModules)
+    home-manager.users.gamer = { };
   };
 }

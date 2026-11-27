@@ -1,143 +1,27 @@
-{ pkgs, ... }:
+{ inputs, ... }:
 {
-  flake.nixosModules.packages = {
-    environment.systemPackages =
-    # --- Applications ---
-       (with pkgs; [
-      aseprite
-      blender
-      godot
-      jetbrains.datagrip
-      jetbrains.idea
-      keepassxc
-      libreoffice
-      logisim-evolution
-      qbittorrent
-      simple-scan
-      strawberry
-      tenacity
-      vlc
-      zulip
-    ])
+  flake.nixosModules.desktop = { pkgs, ... }: {
+    imports = [ inputs.kDrive.nixosModules.default ];
 
-    # --- Emacs ---
-    ++ (with pkgs; [
-      _7zz
-      audiowaveform
-      catdoc
-      dtach
-      epub-thumbnailer
-      ffmpegthumbnailer
-      file
-      gnutar
-      imagemagick
-      inkscape
-      mediainfo
-      pandoc
-      pdf2svg
-      poppler
-      poppler-utils
-      ripgrep
-      trash-cli
-      unzip
-      vips
-      vipsdisp
-    ])
-    
-    # --- Environment ---
-    ++ (with pkgs; [
-      # Misc
-      devenv
-      epstool
-      hledger
-      miller
-
-      # C
-      gcc
-      clang
-      clang-tools
-      gdb
-      gnumake
-      
-      # Documents
-      plantuml-c4
-      ghostscript
-      graphviz
-      texlab
-      texliveFull
-      typst
-      tinymist
-
-      # NixOS
-      nixd
-      nixfmt
-
-      # JavaScript
-      nodejs
-      quickjs
-
-      # Terraform
-      opentofu
-      tofu-ls
-
-      # Related
-      yaml-language-server
-      vscode-langservers-extracted
-
-      # Python
-      python3
-      basedpyright
-    ])
-
-    # --- Noctalia ---
-    ++ (with pkgs; [
-      gruvbox-plus-icons
-      qt6Packages.qt6ct
-    ])
-
-    # --- Shell ---
-    ++ (with pkgs; [
-      bats
-      busybox
-      curl
-      delta
-      dust 
-      exercism
-      exiftool
-      fd
-      ffmpeg
-      gh
-      just
-      jq
-      man-pages
-      man-pages-posix
-      ncgopher
-      oci-cli
-      ouch
-      procs
-      timg
-      tldr
-      tree
-      unrar
-      unrtf
-      unzip
-      wget
-      wl-clipboard
-      xdg-ninja
-      xh
-      yad
-      zoxide
-    ])
+    # --- Programs with NixOS modules ---
+    programs.kDrive.enable = true;
+    programs.obs-studio.enable = true;
+    programs.appimage = {
+      enable = true;
+      binfmt = true;
+    };
+    # virtualisation.libvirtd.enable = true;
+    # programs.virt-manager.enable = true;
+    # virtualisation.docker.enable = true;
+    # services.flatpak.enable = true;
 
     # --- Games ---
-    ++ (with pkgs; [
-      faugus-launcher
-      (steam.override {
-        extraPkgs = p: with p; [ libGLU ];
-      }).run
-    ]);
+    # 32-bit Mesa/Vulkan drivers: Wine/Proton (faugus) and most Steam games need them
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true;
+    };
 
-    # --- Fonts ---
     fonts.packages = with pkgs; [
       alegreya
       alegreya-sans
@@ -150,5 +34,151 @@
       source-sans
       source-serif
     ];
+
+    environment.systemPackages =
+      # --- Applications ---
+      (with pkgs; [
+        aseprite
+        blender
+        godot
+        jetbrains.datagrip
+        jetbrains.idea
+        keepassxc
+        libreoffice
+        logisim-evolution
+        qbittorrent
+        simple-scan
+        strawberry
+        tenacity
+        vlc
+        zulip
+      ])
+
+      # --- Noctalia ---
+      ++ (with pkgs; [
+        gruvbox-plus-icons
+        qt6Packages.qt6ct
+      ])
+
+      # --- Shell ---
+      ++ (with pkgs; [
+        bats
+        busybox
+        curl
+        delta
+        dust
+        exercism
+        exiftool
+        fd
+        ffmpeg
+        gh
+        just
+        jq
+        man-pages
+        man-pages-posix
+        ncgopher
+        oci-cli
+        ouch
+        procs
+        timg
+        tldr
+        tree
+        unrar
+        unrtf
+        unzip
+        wget
+        wl-clipboard
+        xdg-ninja
+        xh
+        yad
+        zoxide
+      ])
+
+      # --- Development ---
+      ++ (with pkgs; [
+        # Misc
+        devenv
+        epstool
+        hledger
+        miller
+
+        # C
+        gcc
+        clang
+        clang-tools
+        gdb
+        gnumake
+
+        # Documents
+        plantuml-c4
+        ghostscript
+        graphviz
+        texlab
+        texliveFull
+        typst
+        tinymist
+
+        # Nix
+        nixd
+        nixfmt
+
+        # JavaScript
+        nodejs
+        quickjs
+
+        # Terraform
+        opentofu
+        tofu-ls
+
+        # Config formats
+        yaml-language-server
+        vscode-langservers-extracted
+
+        # Python
+        python3
+        basedpyright
+      ])
+
+      # --- Emacs ---
+      ++ (with pkgs; [
+        _7zz
+        audiowaveform
+        catdoc
+        dtach
+        epub-thumbnailer
+        ffmpegthumbnailer
+        file
+        gnutar
+        imagemagick
+        inkscape
+        mediainfo
+        pandoc
+        pdf2svg
+        poppler
+        poppler-utils
+        ripgrep
+        trash-cli
+        unzip
+        vips
+        vipsdisp
+      ])
+
+      # --- Games ---
+      ++ (with pkgs; [
+        faugus-launcher
+        (steam.override {
+          extraPkgs = p: with p; [ libGLU ];
+        }).run
+      ]);
+  };
+
+  flake.homeModules.desktop = { ... }: {
+    programs.sioyek = {
+      enable = true;
+      config.startup_commands = [
+        "toggle_visual_scroll"
+        "toggle_dark_mode"
+      ];
+    };
   };
 }

@@ -22,7 +22,7 @@ ssh_public_key = "Enter here"
 nix run github:nix-community/nixos-anywhere -- \
   --flake .#oracle \
   --build-on remote \
-  --generate-hardware-config nixos-generate-config "<hardware oracle>.nix" \
+  --generate-hardware-config nixos-generate-config modules/hosts/oracle/_hardware.nix \
   --target-host ubuntu@$(tofu output -raw public_ip)
 #+end_src
 

@@ -1,42 +1,48 @@
-{ self, config, ... }:
-let
-  c    = config.constants;
-  name = "jrrom";
-  me   = c.users.${name};
-in {
-  flake.nixosModules.user-jrrom = { config, ... }: {
-    sops.secrets."${name}-password".neededForUsers = true;
+{ self, ... }:
+{
+  flake.nixosModules.jrrom = { config, ... }: {
+    sops.secrets.jrrom-password.neededForUsers = true;
 
-    users.users.${name} = {
+    users.users.jrrom = {
       isNormalUser = true;
-      hashedPasswordFile = config.sops.secrets."${name}-password".path;
+      hashedPasswordFile = config.sops.secrets.jrrom-password.path;
       extraGroups = [
-        "wheel" "networkmanager" "floppy" "audio" "cdrom" "video"
-        "usb" "users" "plugdev" "pipewire" "docker" "libvirt"
-        "scanner" "lp"
+        "wheel"
+        "networkmanager"
+        "floppy"
+        "audio"
+        "cdrom"
+        "video"
+        "usb"
+        "users"
+        "plugdev"
+        "pipewire"
+        "docker"
+        "libvirt"
+        "scanner"
+        "lp"
       ];
     };
 
-    nix.settings.trusted-users = [ name ];
+    nix.settings.trusted-users = [ "jrrom" ];
 
-    home-manager.users.${name} = {
-      imports = with self.homeModules; [
-        desktop
-        firefox
-        sioyek
-      ];
+    home-manager.users.jrrom.imports = [ self.homeModules.jrrom ];
+  };
 
-      programs.git = {
-        enable = true;
-        settings.user = {
-          name  = me.gitName;
-          email = me.gitEmail;
-        };
+  flake.homeModules.jrrom = { ... }: {
+    programs.git = {
+      enable = true;
+      settings.user = {
+        name = "jrrom";
+        email = "77691121+jrrom@users.noreply.github.com";
       };
-
-      programs.umbriel.settings.general.autostart = [
-        "firefox" "strawberry" "keepassxc" "kDrive"
-      ];
     };
+
+    programs.umbriel.settings.general.autostart = [
+      "firefox"
+      "strawberry"
+      "keepassxc"
+      "kDrive"
+    ];
   };
 }

@@ -1,14 +1,18 @@
-{ inputs, config, lib, ... }:
+{ inputs, config, ... }:
 let
   c = config.constants;
-in  
-
+in
 {
-  flake.homeModules.firefox = { config, pkgs, ... }: {
+  flake.nixosModules.desktop = { ... }: {
+    # Overlays must be set on NixOS: home-manager uses the system pkgs (useGlobalPkgs)
+    nixpkgs.overlays = [ inputs.nur.overlays.default ];
+  };
+
+  flake.homeModules.desktop = { config, pkgs, ... }: {
     programs.firefox = {
       enable = true;
       package = pkgs.firefox;
-      languagePacks = c.firefox.pack;
+      languagePacks = [ "en-GB" ];
       configPath = ".config/mozilla/firefox";
 
       nativeMessagingHosts = [ pkgs.tridactyl-native ];
@@ -16,21 +20,27 @@ in
       profiles.${config.home.username} = {
         isDefault = true;
         search = {
-          order = c.firefox.search;
-          default = c.firefox.default;
+          order = [
+            "qwant"
+            "ddg"
+            "wikipedia"
+          ];
+          default = "qwant";
           force = true;
         };
         settings = {
-          "browser.startup.homepage" = c.firefox.homepage;
+          "browser.startup.homepage" = "http://${c.selfhosted.host}:${toString c.selfhosted.ports.gatus}";
           "browser.newtab.url" = "about:blank";
           "browser.newtabpage.enabled" = false;
-          
+          "browser.download.useDownloadDir" = false;
+
           "widget.gtk.global-menu.wayland.enabled" = true;
           "widget.wayland.coordinates-scale.enabled" = true;
           "widget.wayland.native-data-session" = true;
         };
       };
-      globalExtensions =  with pkgs.nur.repos.rycee.firefox-addons; [
+
+      globalExtensions = with pkgs.nur.repos.rycee.firefox-addons; [
         karakeep
         pywalfox
         tridactyl
@@ -39,6 +49,7 @@ in
           settings.private_browsing = true;
         }
       ];
+
       policies = {
         DisableFirefoxAccounts = true;
         DisableTelemetry = true;

@@ -1,18 +1,12 @@
 { ... }:
-let
-  name = "aristillus";
-in {
-  flake.nixosModules.user-aristillus = { config, ... }: {
-    sops.secrets."${name}-password".neededForUsers = true;
+{
+  flake.nixosModules.aristillus = { config, ... }: {
+    sops.secrets.aristillus-password.neededForUsers = true;
 
-    users.users.${name} = {
+    users.users.aristillus = {
       isNormalUser = true;
-      hashedPasswordFile = config.sops.secrets."${name}-password".path;
-      extraGroups = [
-        "wheel" "networkmanager" "floppy" "audio" "cdrom" "video"
-        "usb" "users" "plugdev" "pipewire" "docker" "libvirt"
-        "scanner" "lp"
-      ];
+      hashedPasswordFile = config.sops.secrets.aristillus-password.path;
+      extraGroups = [ "wheel" ];
     };
   };
 }
