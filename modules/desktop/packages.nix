@@ -66,6 +66,7 @@
         busybox
         curl
         delta
+        dix
         dust
         exercism
         exiftool
