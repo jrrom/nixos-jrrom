@@ -9,6 +9,9 @@ in
   };
 
   flake.homeModules.desktop = { config, pkgs, ... }: {
+    # Firefox rewrites profiles.ini on start; always replace it with ours
+    home.file.".config/mozilla/firefox/profiles.ini".force = true;
+
     programs.firefox = {
       enable = true;
       package = pkgs.firefox;
@@ -29,10 +32,7 @@ in
           force = true;
         };
         settings = {
-          "browser.startup.homepage" = "http://${c.selfhosted.host}:${toString c.selfhosted.ports.gatus}";
-          "browser.newtab.url" = "about:blank";
-          "browser.newtabpage.enabled" = false;
-          "browser.download.useDownloadDir" = false;
+          "browser.download.useDownloadDir" = false; # always ask where to save
 
           "widget.gtk.global-menu.wayland.enabled" = true;
           "widget.wayland.coordinates-scale.enabled" = true;
@@ -54,8 +54,16 @@ in
         DisableFirefoxAccounts = true;
         DisableTelemetry = true;
 
-        "uBlock@raymondhill.net".default_area = "navbar";
-        "{61a05c39-ad45-4086-946f-32adb0a40a9d}".default_area = "navbar"; # linkding
+        Homepage = {
+          URL = "http://${c.selfhosted.host}:${toString c.selfhosted.ports.gatus}";
+          StartPage = "homepage";
+        };
+        NewTabPage = false;
+
+        ExtensionSettings = with pkgs.nur.repos.rycee.firefox-addons; {
+          ${ublock-origin.addonId}.default_area = "navbar";
+          ${linkding-extension.addonId}.default_area = "navbar";
+        };
       };
     };
   };
