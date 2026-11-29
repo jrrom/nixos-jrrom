@@ -1,3 +1,6 @@
+# Values read by more than one file. A value only one file needs stays in
+# that file. Per-user paths come from home-manager (config.home.homeDirectory)
+# inside home modules, not from here.
 { lib, ... }:
 {
   options.constants = lib.mkOption {
@@ -40,11 +43,18 @@
       # --- Emacs (read by desktop/emacs/config.org) ---
       emacs.denoteDir = "~/kDrive/Denote"; # ~ = whoever runs emacs
 
-      # --- Selfhosted (modules/selfhosted) ---
+      # --- Selfhosted (modules/server/selfhosted.nix) ---
       selfhosted = {
-        host = "oracle"; # hostName of the machine that imports selfhosted
+        host = "oracle"; # hostName of the machine running the services
+
+        # Public websites: each gets an up / domain-expiry / certificate-expiry check in Gatus
+        websites = {
+          jrrom = "https://jrrom.com";
+        };
+
+        # Services on `host`: each gets a Gatus button and an up check
         ports = {
-          gatus = 8082;
+          gatus = 8080;
           linkding = 9090;
           ntfy = 2586;
           pdf = 8123;

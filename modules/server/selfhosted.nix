@@ -1,11 +1,30 @@
 { config, lib, ... }:
 let
-  inherit (config.constants.selfhosted) ports;
+  inherit (config.constants.selfhosted) ports websites;
   port = name: toString ports.${name};
 
   admin = "jrrom";
-  website = "https://jrrom.com";
   topic = "alerts"; # ntfy topic: Gatus sends here, your account is subscribed to it
+
+  # Gatus check: alerts through ntfy after 2 failures in a row
+  check = name: url: interval: condition: {
+    inherit name url interval;
+    conditions = [ condition ];
+    alerts = [
+      {
+        type = "ntfy";
+        failure-threshold = 2;
+      }
+    ];
+  };
+  up = "[STATUS] == 200";
+
+  # Every public website: up, domain expiry (30 days), certificate expiry (10 days)
+  watch = name: url: [
+    (check name url "2m" up)
+    (check "${name}-domain" url "24h" "[DOMAIN_EXPIRATION] > 720h")
+    (check "${name}-certificate" url "24h" "[CERTIFICATE_EXPIRATION] > 240h")
+  ];
 in
 {
   flake.nixosModules.server =
@@ -13,7 +32,7 @@ in
     let
       host = config.networking.hostName;
       url = name: "http://${host}:${port name}";
-      others = removeAttrs ports [ "gatus" ]; # every service except Gatus itself
+      services = lib.attrNames (removeAttrs ports [ "gatus" ]); # everything except Gatus itself
       inherit (config.sops) placeholder templates;
     in
     {
@@ -34,41 +53,29 @@ in
         environmentFile = templates."gatus.env".path;
         settings = {
           web.port = ports.gatus;
+
           ui = {
             title = host;
             header = host;
-            buttons = [
-              {
-                name = "website";
-                link = website;
-              }
-            ]
-            ++ lib.mapAttrsToList (name: _: {
-              inherit name;
-              link = url name;
-            }) others;
+            buttons =
+              lib.mapAttrsToList (name: link: { inherit name link; }) websites
+              ++ map (name: {
+                inherit name;
+                link = url name;
+              }) services;
           };
+
           alerting.ntfy = {
             url = url "ntfy";
             inherit topic;
             token = "\${NTFY_TOKEN}"; # Gatus fills this in from environmentFile
             click = url "gatus";
-            default-alert = {
-              failure-threshold = 3;
-              send-on-resolved = true;
-            };
+            default-alert.send-on-resolved = true; # also notify when it's back up
           };
+
           endpoints =
-            let
-              check = name: target: {
-                inherit name;
-                url = target;
-                interval = "2m";
-                conditions = [ "[STATUS] == 200" ];
-                alerts = [ { type = "ntfy"; } ];
-              };
-            in
-            [ (check "website" website) ] ++ lib.mapAttrsToList (name: _: check name (url name)) others;
+            lib.concatLists (lib.mapAttrsToList watch websites)
+            ++ map (name: check name (url name) "2m" up) services;
         };
       };
 
