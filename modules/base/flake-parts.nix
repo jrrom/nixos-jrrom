@@ -28,10 +28,39 @@ in
         '';
       };
 
-      # Format, stage everything (flakes ignore untracked files), offer to commit
+      # gitleaks' built-in rules, minus files that are encrypted on purpose
+      # (gitleaks can't tell ciphertext from a secret; `encrypted` checks those instead)
+      gitleaksConfig = pkgs.writeText "gitleaks.toml" ''
+        [extend]
+        useDefault = true
+
+        [[allowlists]]
+        description = "Encrypted files, checked by os-leaks instead"
+        paths = [
+          "^secrets/.*\\.yaml$",
+          "^modules/infra/terraform\\.tfstate$",
+        ]
+      '';
+      gitleaks = "gitleaks --config ${gitleaksConfig} --redact --no-banner";
+
+      # Files that must stay encrypted really are
+      encrypted = ''
+        for f in secrets/*.yaml; do
+          sops filestatus "$f" | grep -q '"encrypted":true' || { echo "NOT ENCRYPTED: $f"; exit 1; }
+        done
+        state=modules/infra/terraform.tfstate
+        if [ -f "$state" ] && ! grep -q '"encrypted_data"' "$state"; then
+          echo "NOT ENCRYPTED: $state"; exit 1
+        fi
+      '';
+
+      # Format, stage everything (flakes ignore untracked files), check for leaks, offer to commit
       commit = ''
+        cd "$(git rev-parse --show-toplevel)"
         nix fmt
         git add -A
+        ${encrypted}
+        ${gitleaks} git --pre-commit --staged
         if ! git diff --cached --quiet; then
           git status --short
           read -rp "Commit message (empty to skip): " msg
@@ -48,6 +77,13 @@ in
         switch = commit + local;
         remote = commit + remote;
         all = commit + local + " && " + remote;
+
+        # Whole git history + encrypted files
+        leaks = ''
+          cd "$(git rev-parse --show-toplevel)"
+          ${encrypted}
+          ${gitleaks} git -v
+        '';
       };
     in
     {
@@ -61,6 +97,8 @@ in
             runtimeInputs = [
               pkgs.nh
               pkgs.git
+              pkgs.gitleaks
+              pkgs.sops
             ];
             inherit text;
           }

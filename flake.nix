@@ -35,6 +35,10 @@
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
+    terranix.url = "github:terranix/terranix";
+    terranix.inputs.nixpkgs.follows = "nixpkgs";
+    terranix.inputs.flake-parts.follows = "flake-parts";
+
     # Applications
     kDrive.url = "github:jrrom/desktop-kDrive-flake";
     kDrive.inputs.nixpkgs.follows = "nixpkgs";

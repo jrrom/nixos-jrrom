@@ -1,8 +1,9 @@
 .aider*
-*.tfvars
-.tfvars
-.tfvars*
-*.terraform*
-*.tfstate*
-*.tfvars
 key.txt
+*.tfvars
+*.backup
+.terraform/
+modules/infra/config.tf.json
+modules/infra/.terraform/
+modules/infra/config.tf.json
+modules/infra/*.backup

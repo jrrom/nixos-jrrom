@@ -2,6 +2,10 @@
 {
   flake.nixosModules.jrrom = { config, ... }: {
     sops.secrets.jrrom-password.neededForUsers = true;
+    sops.secrets.ssh-key = {
+      owner = "jrrom";
+      mode = "0400";
+    };
 
     users.users.jrrom = {
       isNormalUser = true;
@@ -36,6 +40,12 @@
         name = "jrrom";
         email = "77691121+jrrom@users.noreply.github.com";
       };
+    };
+
+    programs.ssh = {
+      enable = true;
+      enableDefaultConfig = false;
+      matchBlocks."*".identityFile = "/run/secrets/ssh-key";
     };
 
     programs.umbriel.settings.general.autostart = [

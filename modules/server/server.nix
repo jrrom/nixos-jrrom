@@ -20,6 +20,7 @@ in
       checkReversePath = "loose";
     };
     services.tailscale.useRoutingFeatures = "server";
+    services.tailscale.extraUpFlags = [ "--ssh" ];
 
     boot.loader.systemd-boot.configurationLimit = 5;
     security.sudo.wheelNeedsPassword = false;

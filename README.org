@@ -11,6 +11,7 @@ Note that * means it produces both nixosModules and homeModules.
 | =modules/base=         | *.base & flake helpers                        | Every machine     |
 | =modules/desktop=      | *.desktop                                     | Screen stuff      |
 | =modules/server=       | nixosModules.server & nixosModules.selfHosted | Server stuff      |
+| =modules/infra=        | terraform config                              | Self explanatory  |
 | =modules/users/{name}= | *.{name}                                      | One person        |
 | =modules/hosts/{host}= | nixosConfigurations.{host}                    | One machine       |
 | =secrets/{host}=       | SOPS secrets                                  | One file per host |

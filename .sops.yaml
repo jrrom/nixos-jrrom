@@ -8,3 +8,5 @@ creation_rules:
     key_groups: [{ age: [*admin, *jrrom] }]
   - path_regex: secrets/oracle\.yaml$
     key_groups: [{ age: [*admin, *oracle] }]
+  - path_regex: secrets/infra\.yaml$
+    key_groups: [{ age: [*admin] }]
