@@ -1,4 +1,7 @@
-{ self, ... }:
+{ self, config, ... }:
+let
+  c = config;
+in
 {
   flake.nixosModules.jrrom = { config, ... }: {
     sops.secrets.jrrom-password.neededForUsers = true;
@@ -42,6 +45,14 @@
       };
     };
 
+    programs.jujutsu = {
+      enable = true;
+      settings.user = {
+        name = "jrrom";
+        email = "77691121+jrrom@users.noreply.github.com";
+      };
+    };
+
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
@@ -54,5 +65,89 @@
       "keepassxc"
       "kDrive"
     ];
+
+    programs.claude-code = {
+      enable = true;
+      configDir = "${c.xdg.configHome}/claude";
+      mutableSettings = true; # Nix values win on rebuild
+
+      settings = {
+        attribution = {
+          commit = "";
+          pr = "";
+        };
+
+        permissions = {
+          ask = [
+            # git
+            "Bash(git commit)"
+            "Bash(git commit *)"
+            "Bash(git push)"
+            "Bash(git push *)"
+            "Bash(git tag *)"
+            "Bash(git rebase *)"
+            "Bash(git reset *)"
+
+            # jujutsu
+            "Bash(jj commit *)"
+            "Bash(jj describe *)"
+            "Bash(jj squash *)"
+            "Bash(jj split *)"
+            "Bash(jj abandon *)"
+            "Bash(jj rebase *)"
+            "Bash(jj bookmark *)"
+            "Bash(jj git push)"
+            "Bash(jj git push *)"
+            "Bash(jj undo)"
+            "Bash(jj op *)"
+
+            # nixos-jrrom
+            "Bash(os-commit)"
+            "Bash(os-switch)"
+            "Bash(os-remote)"
+            "Bash(os-all)"
+            "Bash(os-infra *)"
+            "Bash(nh *)"
+            "Bash(nixos-rebuild *)"
+
+            # project memory
+            "Edit(**/CLAUDE.md)"
+            "Edit(**/CLAUDE.local.md)"
+            "Edit(**/AGENTS.md)"
+          ];
+
+          # Never: secrets, keys, decrypting, force-pushing
+          deny = [
+            "Read(//run/secrets/**)"
+            "Read(//persistence/var/lib/sops-nix/**)"
+            "Read(~/.ssh/**)"
+            "Read(**/key.txt)"
+            "Bash(sops *)"
+            "Bash(git push --force *)"
+          ];
+
+          disableBypassPermissionsMode = "disable"; # no "skip all permission prompts" mode
+        };
+
+        env = {
+          DISABLE_AUTOUPDATER = "1"; # Nix decides the version
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"; # no telemetry or error reporting
+        };
+      };
+
+      context = ''
+        - Never commit, push, tag, rebase or rewrite history (git or jj) unless I
+          explicitly ask in this conversation. When work is ready, say so and let me do it.
+        - Never add co-author lines, "Generated with" lines or any other attribution
+          to commit messages, jj descriptions or pull requests. I, `jrrom` take full responsibility
+          for what you generate.
+        - Don't create or edit CLAUDE.md, CLAUDE.local.md or AGENTS.md files. If something
+          is important enough to keep, suggest adding it to the README and ask first;
+          skip small details.
+        - We don't use CLAUDE.md. You always have to check the README (README.md or README.org)
+          of a project.
+        - Don't read or decrypt secrets: no `sops -d`, nothing in /run/secrets or secrets/.
+      '';
+    };
   };
 }
