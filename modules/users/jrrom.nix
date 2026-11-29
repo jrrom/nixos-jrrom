@@ -1,7 +1,4 @@
 { self, config, ... }:
-let
-  c = config;
-in
 {
   flake.nixosModules.jrrom = { config, ... }: {
     sops.secrets.jrrom-password.neededForUsers = true;
@@ -36,7 +33,7 @@ in
     home-manager.users.jrrom.imports = [ self.homeModules.jrrom ];
   };
 
-  flake.homeModules.jrrom = { ... }: {
+  flake.homeModules.jrrom = { config, ... }: {
     programs.git = {
       enable = true;
       settings.user = {
@@ -68,7 +65,7 @@ in
 
     programs.claude-code = {
       enable = true;
-      configDir = "${c.xdg.configHome}/claude";
+      configDir = "${config.xdg.configHome}/claude";
       mutableSettings = true; # Nix values win on rebuild
 
       settings = {
