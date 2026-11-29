@@ -105,21 +105,17 @@ in
         environmentFile = templates."linkding.env".path;
       };
 
-      # --- stirling-pdf ---
-      sops.templates."stirling-pdf.env" = {
-        content = ''
-          SECURITY_INITIALLOGIN_USERNAME=${admin}
-          SECURITY_INITIALLOGIN_PASSWORD=${placeholder.selfhosted-password}
-        '';
-        restartUnits = [ "stirling-pdf.service" ];
-      };
-      services.stirling-pdf = {
+      # --- pdf ---
+      services.bentopdf = {
         enable = true;
-        environment = {
-          SERVER_PORT = port "stirling-pdf";
-          SECURITY_ENABLELOGIN = "true";
-        };
-        environmentFiles = [ templates."stirling-pdf.env".path ];
+        domain = host;
+        nginx.enable = true;
+        nginx.virtualHost.listen = [
+          {
+            addr = "0.0.0.0";
+            port = ports.pdf;
+          }
+        ];
       };
     };
 }

@@ -44,10 +44,10 @@
       selfhosted = {
         host = "oracle"; # hostName of the machine that imports selfhosted
         ports = {
-          gatus = 8080;
+          gatus = 8082;
           linkding = 9090;
           ntfy = 2586;
-          stirling-pdf = 8123;
+          pdf = 8123;
         };
       };
     };
