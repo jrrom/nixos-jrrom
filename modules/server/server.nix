@@ -4,7 +4,7 @@ let
   c = config.constants;
 in
 {
-  flake.nixosModules.server = { ... }: {
+  flake.nixosModules.server = { config, pkgs, ... }: {
     services.openssh = {
       enable = true; # also opens port 22 (services.openssh.openFirewall)
       settings = {
@@ -13,6 +13,9 @@ in
       };
     };
     users.users.root.openssh.authorizedKeys.keys = c.sshKeys;
+
+    # Used by `nh`
+    environment.systemPackages = [ pkgs.dix ];
 
     # Services are reachable from the tailnet, not the internet
     networking.firewall = {
