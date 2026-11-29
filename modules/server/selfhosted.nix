@@ -5,10 +5,11 @@ let
 
   admin = "jrrom";
   website = "https://jrrom.com";
+  topic = "alerts"; # ntfy topic: Gatus sends here, your account is subscribed to it
 in
 {
   flake.nixosModules.server =
-    { config, ... }:
+    { config, pkgs, ... }:
     let
       host = config.networking.hostName;
       url = name: "http://${host}:${port name}";
@@ -49,7 +50,7 @@ in
           };
           alerting.ntfy = {
             url = url "ntfy";
-            topic = "alerts";
+            inherit topic;
             token = "\${NTFY_TOKEN}"; # Gatus fills this in from environmentFile
             click = url "gatus";
             default-alert = {
@@ -88,6 +89,22 @@ in
           auth-default-access = "deny-all"; # nothing without logging in
           enable-login = true;
         };
+      };
+
+      # Subscribe your ntfy account to `topic`; the web app shows it after login.
+      # Runs after every ntfy start. If already subscribed, ntfy just says so.
+      systemd.services.ntfy-subscribe = {
+        after = [ "ntfy-sh.service" ];
+        requires = [ "ntfy-sh.service" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig.Type = "oneshot";
+        path = [ pkgs.curl ];
+        script = ''
+          curl -s --retry 10 --retry-connrefused \
+            -H "Authorization: Bearer $(cat ${config.sops.secrets.ntfy-token.path})" \
+            -d '{"base_url": "${url "ntfy"}", "topic": "${topic}"}' \
+            http://localhost:${port "ntfy"}/v1/account/subscription
+        '';
       };
 
       # --- linkding ---
