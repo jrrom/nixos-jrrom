@@ -1,0 +1,3 @@
+[submodule "local/desktop-kdrive-flake"]
+	path = local/desktop-kdrive-flake
+	url = https://github.com/jrrom/desktop-kdrive-flake

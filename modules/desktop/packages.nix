@@ -135,8 +135,9 @@
         yaml-language-server
         vscode-langservers-extracted
 
-        # Python
-        python3
+        # Scripting
+        python3.withPackages
+        (ps: [ ps.beautifulsoup4 ])
         basedpyright
       ])
 

@@ -882,6 +882,10 @@ Can read PDFs, ePUBs, etc.
 (use-package gptel
   :ensure t
   :defer t
+  :bind (("C-c a a" . gptel-menu)      ; menu: model, options, send
+         ("C-c a c" . gptel)           ; new chat buffer
+         ("C-c a s" . gptel-send)      ; send region/buffer up to point
+         ("C-c a r" . gptel-rewrite))  ; rewrite the selected region
   :config
   (setq gptel-backend
         (gptel-make-openai "Cortecs"
@@ -893,12 +897,21 @@ Can read PDFs, ePUBs, etc.
                           (process-lines
                            "sh" "-c" "curl -s -H \"Authorization: Bearer $0\" https://api.cortecs.ai/v1/models | jq -r '.data[].id'"
                            (gptel-api-key-from-auth-source "api.cortecs.ai"))))
-        gptel-model 'gpt-oss-120b))
+        gptel-model "mistral-medium:latest"))
+#+end_src
+** GPTEL Agent
+#+begin_src emacs-lisp
+(use-package gptel-agent
+  :ensure t
+  :after gptel
+  :bind ("C-c a g" . gptel-agent)
+  :config (add-to-list 'gptel-agent-skill-dirs "{{config.constants.repo}}/ai/"))
 #+end_src
 ** Agent Shell
 #+begin_src emacs-lisp
 (use-package agent-shell
   :ensure t
+  :bind ("C-c a e" . agent-shell)
   :config
   (setq agent-shell-anthropic-authentication
         (agent-shell-anthropic-make-authentication :login t))
