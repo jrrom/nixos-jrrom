@@ -1,6 +1,6 @@
 { inputs, self, ... }:
 {
-  flake.nixosModules.base = { lib, ... }: {
+  flake.nixosModules.base = { config, lib, ... }: {
     imports = [ inputs.home-manager.nixosModules.default ];
 
     boot.loader.systemd-boot.enable = true;
@@ -12,6 +12,8 @@
     };
 
     services.tailscale.enable = true;
+    sops.secrets.tailscale-authkey.sopsFile = ../../secrets/shared.yaml;
+    services.tailscale.authKeyFile = config.sops.secrets.tailscale-authkey.path;
 
     # Home Manager is set up here once. Each aspect with a home half adds
     # it to sharedModules, so every home-manager user on the host gets it.

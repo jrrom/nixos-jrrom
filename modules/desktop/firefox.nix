@@ -41,7 +41,7 @@ in
       };
 
       globalExtensions = with pkgs.nur.repos.rycee.firefox-addons; [
-        karakeep
+        linkding-extension
         pywalfox
         tridactyl
         {
@@ -55,7 +55,7 @@ in
         DisableTelemetry = true;
 
         "uBlock@raymondhill.net".default_area = "navbar";
-        "addon@karakeep.app".default_area = "navbar";
+        "{61a05c39-ad45-4086-946f-32adb0a40a9d}".default_area = "navbar"; # linkding
       };
     };
   };
