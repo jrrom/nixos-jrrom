@@ -877,8 +877,34 @@ Can read PDFs, ePUBs, etc.
 ** GPTEL
 #+begin_src emacs-lisp
 (setq auth-sources '("{{secrets.authinfo}}"))
-#+end_src
+(setenv "CLAUDE_CONFIG_DIR" (expand-file-name "~/.config/claude"))
 
+(use-package gptel
+  :ensure t
+  :defer t
+  :config
+  (setq gptel-backend
+        (gptel-make-openai "Cortecs"
+          :host "api.cortecs.ai"
+          :stream t
+          :key #'gptel-api-key-from-auth-source
+          ;; Every model Cortecs offers right now, fetched when gptel loads
+          :models (mapcar #'intern
+                          (process-lines
+                           "sh" "-c" "curl -s -H \"Authorization: Bearer $0\" https://api.cortecs.ai/v1/models | jq -r '.data[].id'"
+                           (gptel-api-key-from-auth-source "api.cortecs.ai"))))
+        gptel-model 'gpt-oss-120b))
+#+end_src
+** Agent Shell
+#+begin_src emacs-lisp
+(use-package agent-shell
+  :ensure t
+  :config
+  (setq agent-shell-anthropic-authentication
+        (agent-shell-anthropic-make-authentication :login t))
+  (setq agent-shell-preferred-agent-config
+        (agent-shell-anthropic-make-claude-code-config)))
+#+end_src
 * Functions
 ** Delete other windows and buffers
 #+begin_src emacs-lisp

@@ -145,6 +145,7 @@
         _7zz
         audiowaveform
         catdoc
+        claude-agent-acp
         dtach
         epub-thumbnailer
         ffmpegthumbnailer

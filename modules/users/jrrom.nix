@@ -40,6 +40,7 @@
         name = "jrrom";
         email = "77691121+jrrom@users.noreply.github.com";
       };
+      ignores = [ "**/.claude/settings.local.json" ];
     };
 
     programs.jujutsu = {
@@ -67,6 +68,7 @@
       enable = true;
       configDir = "${config.xdg.configHome}/claude";
       mutableSettings = true; # Nix values win on rebuild
+      skills = ../../ai;
 
       settings = {
         attribution = {
