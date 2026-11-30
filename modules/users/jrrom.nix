@@ -34,14 +34,15 @@
   };
 
   flake.homeModules.jrrom = { config, ... }: {
-    programs.git = {
-      enable = true;
-      settings.user = {
-        name = "jrrom";
-        email = "77691121+jrrom@users.noreply.github.com";
-      };
-      ignores = [ "**/.claude/settings.local.json" ];
-    };
+    # programs.git = {
+    #   enable = true;
+    #   settings.user = {
+    #     name = "jrrom";
+    #     email = "77691121+jrrom@users.noreply.github.com";
+    #   };
+    #   ignores = [ "**/.claude/settings.local.json" ];
+    #   gitCredentialHelper.enable = true;
+    # };
 
     programs.jujutsu = {
       enable = true;
