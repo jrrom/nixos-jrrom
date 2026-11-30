@@ -136,7 +136,13 @@
         vscode-langservers-extracted
 
         # Scripting
-        (python3.withPackages (ps: [ ps.beautifulsoup4 ]))
+        (python3.withPackages (
+          ps: with ps; [
+            beautifulsoup4
+            requests
+            numpy
+          ]
+        ))
         basedpyright
       ])
 
