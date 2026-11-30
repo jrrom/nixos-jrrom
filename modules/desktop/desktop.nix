@@ -53,6 +53,7 @@ in
       AIDER_DARK_MODE = "true";
       JULIA_DEPOT_PATH = "${XDG_DATA_HOME}/julia:$JULIA_DEPOT_PATH";
       NODE_REPL_HISTORY = "${XDG_STATE_HOME}/node_repl_history";
+      CLAUDE_CONFIG_DIR = "${XDG_CONFIG_HOME}/claude";
     };
 
     environment.shellAliases.wget = "wget --hsts-file=${XDG_DATA_HOME}/wget-hsts";

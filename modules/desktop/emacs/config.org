@@ -384,7 +384,9 @@ Actions at a point.
 ** Eglot
 #+begin_src emacs-lisp
 (use-package eglot
-  :ensure nil)
+  :ensure nil
+  :config
+  (eglot-inlay-hints-mode -1))
 #+end_src
 ** Completion Preview Mode
 #+begin_src emacs-lisp
