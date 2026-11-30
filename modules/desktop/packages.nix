@@ -148,6 +148,7 @@
       # --- Emacs ---
       ++ (with pkgs; [
         _7zz
+        (aspellWithDicts (d: [ d.en ]))
         audiowaveform
         catdoc
         claude-agent-acp

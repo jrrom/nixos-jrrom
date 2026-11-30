@@ -1,0 +1,26 @@
+# Emacs in this repo
+
+General Emacs knowledge is in the `emacs` skill.
+
+- `modules/desktop/emacs/emacs.nix` builds Emacs from `config.org` with
+  `emacsWithPackagesFromUsePackage`. External programs go in `packages.nix`.
+- `config.org` is a template: `{{config.constants.…}}` and `{{secrets.authinfo}}` are filled
+  in by `render` in `emacs.nix`. New placeholders must be added to the attrset given to `render`.
+- The theme file is generated outside this repo (see the Theme section of `config.org` for
+  where it's loaded from); don't manage it here.
+
+Test a change without switching:
+
+```sh
+# Build a host's Emacs (path: so untracked files count); run from the repo root
+nix build --no-link --print-out-paths --impure --expr '
+  let c = (builtins.getFlake "path:'"$PWD"'").nixosConfigurations.<host>.config;
+  in builtins.head (builtins.filter
+       (p: builtins.match "emacs-with-packages.*" (p.name or "") != null)
+       c.environment.systemPackages)'
+# The tangled config: …/share/emacs/site-lisp/default.el
+nix-store -qR <emacs-out> | grep emacs-default
+```
+
+Batch-load it as in `testing.md` of the `emacs` skill. Always use a throwaway `HOME` and
+`XDG_CONFIG_HOME` (copy the theme file in); the real Emacs config directory must not be touched.

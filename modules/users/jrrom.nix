@@ -73,7 +73,7 @@
       enable = true;
       configDir = "${config.xdg.configHome}/claude";
       mutableSettings = true; # Nix values win on rebuild
-      skills = ../../ai;
+      skills = ../../local/ai;
 
       settings = {
         attribution = {
@@ -151,6 +151,31 @@
         - We don't use CLAUDE.md. You always have to check the README (README.md or README.org)
           of a project.
         - Don't read or decrypt secrets: no `sops -d`, nothing in /run/secrets or secrets/.
+        - `~/kDrive` is strictly off limits: no reading, listing or searching. Only exception:
+          `~/kDrive/Library/Educational`: books as PDF and ePub. When a relevant book is there,
+          prefer it as a source and cite it (title, chapter or page).
+        - One change at a time: make one small change, show it, and ask before the next. Never
+          rewrite whole files or touch many places at once. Ask before adding comments or prose.
+        - How to ask: if the answer fits a few fixed choices, ask with clickable options. If you
+          want my thoughts or opinion, ask an open question in words.
+        - Sources: always back answers and proposed changes with sources I can open (manual,
+          README, upstream docs or repo) and quote the relevant line. Checking sources keeps you
+          accurate. Read installed code in `/nix/store` to verify, but never cite store paths.
+        - Keep track of unfinished business (open questions, skipped or deferred steps) and
+          bring it up when a task ends or I ask what's next.
+        - In skills and notes, prefer the command that finds a fact over the fact itself
+          (`nix --version`, not "uses Lix"). When a fact can't be looked up cheaply, mark it as
+          a snapshot with the version and date it was verified.
+        - Before relying on a skill's claim, check it against reality; if it's outdated, fix
+          the skill.
+        - When starting work in a repo, skim recent `git log` (and `git status`) for changes I
+          made by hand since the skill or notes were last updated.
+        - Treat skills and past solutions as methods to build on, not fixed recipes. Keep
+          options open: when a recorded approach doesn't fit, reason from the goal instead of
+          forcing it.
+        - Use your judgment to say when something is done: the problem is solved and verified.
+          Then say so plainly and stop. No mention of polish, no further suggestions, no
+          follow-up questions, no keeping the conversation going.
       '';
     };
   };

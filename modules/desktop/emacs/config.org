@@ -20,16 +20,11 @@ Set the maximum output size for reading process output, allowing for larger data
 #+end_quote
 
 #+begin_src emacs-lisp
-(setq gc-cons-threshold #x40000000)
+(setq gc-cons-threshold most-positive-fixnum)   ;; no GC while starting up
+(add-hook 'emacs-startup-hook
+          (lambda () (setq gc-cons-threshold (* 64 1024 1024))))
 
 (setq read-process-output-max (* 1024 1024 4))
-#+end_src
-
-Some other performance settings that I forgot where they came from or if they even work:
-
-#+begin_src emacs-lisp
-(setenv "LSP_USE_PLISTS" "true")         ;; Use PLISTS instead of JSON
-(setq pgtk-wait-for-event-timeout nil)   ;; Don't wait for events to complete?
 #+end_src
 
 
@@ -47,7 +42,6 @@ Some other performance settings that I forgot where they came from or if they ev
   ;; (debug-on-error t)
 
   :init
-  (require 'debug)
   (global-auto-revert-mode)                 ;; Keeps your Emacs buffers in sync with external changes
   (recentf-mode 1)                          ;; Keep track of recent files!
   (setq jit-lock-stealth-time 0.5 ;; We fix fontify
@@ -63,9 +57,8 @@ Some other performance settings that I forgot where they came from or if they ev
   (split-width-threshold 300)               ;; Prevent automatic window splitting if the window width exceeds 300 pixels
 
   ;; Editing
-  (ispell-dictionary nil)                   ;; Set the default dictionary for spell checking
+  (ispell-dictionary "en_GB")               ;; Set the default dictionary for spell checking
   (text-mode-ispell-word-completion nil)
-  (global-display-line-numbers-mode nil)
   (ring-bell-function 'ignore)              ;; Disable the audible bell and visible bell
   (tab-always-indent 'complete)             ;; Make the TAB key complete text instead of just indenting.
   (tab-width 4)                             ;; Set the tab width to 4 spaces.
@@ -75,8 +68,11 @@ Some other performance settings that I forgot where they came from or if they ev
   (pixel-scroll-precision-mode t)           ;; Enable precise pixel scrolling.
 
   :config
-  (prefer-coding-system 'utf-8)             ;; Only UTF8 here
-  (setq-default display-line-numbers nil))
+  (prefer-coding-system 'utf-8))            ;; Only UTF8 here
+
+(use-package flyspell
+  :ensure nil
+  :hook ((org-mode markdown-mode) . flyspell-mode))
 #+end_src
 ** Files
 #+begin_src emacs-lisp
@@ -106,7 +102,7 @@ Some basic font setup.
 (custom-set-faces
  '(default        ((t (:family "{{config.constants.font.mono}}" :height 150))))
  '(fixed-pitch    ((t (:family "{{config.constants.font.mono}}" :height 150))))
- '(variable-pitch ((t (:family "{{config.constants.font.sans}}" :height 160))))
+ '(variable-pitch ((t (:family "{{config.constants.font.sans}}" :height 180))))
  '(menu           ((t (:family "{{config.constants.font.mono}}" :height 120
                                :background "#282828" :foreground "#ebdbb2")))))
 
@@ -207,16 +203,14 @@ Shows keybindings!
 #+begin_src emacs-lisp
 (use-package emacs
   :hook ((text-mode . visual-line-mode)
-         (text-mode . visual-wrap-prefix-mode)
-		 (outline-mode . visual-line-mode)
-		 (outline-mode . visual-wrap-prefix-mode))
+         (text-mode . visual-wrap-prefix-mode))
   :config
   (setq truncate-partial-width-windows nil))
 
 
 (use-package visual-fill-column
   :ensure t
-  :hook (visual-line-mode . visual-fill-column-mode)
+  :hook (text-mode . visual-fill-column-mode)
 
   :init
   (setq-default visual-fill-column-width 140)
@@ -385,8 +379,12 @@ Actions at a point.
 #+begin_src emacs-lisp
 (use-package eglot
   :ensure nil
+  :preface
+  (defun jrrom/eglot-no-inlay-hints ()
+    (eglot-inlay-hints-mode -1))
+  :hook (eglot-managed-mode . jrrom/eglot-no-inlay-hints)
   :config
-  (eglot-inlay-hints-mode -1))
+  (setq eglot-cache-session-completions nil))
 #+end_src
 ** Completion Preview Mode
 #+begin_src emacs-lisp
@@ -435,7 +433,9 @@ Regexp and literal matches for things.
   :custom
   (completion-styles '(orderless basic))
   (completion-category-overrides
-   '((file (styles basic partial-completion))))
+   '((file (styles basic partial-completion))
+     (eglot (styles orderless))
+     (eglot-capf (styles orderless))))
   (completion-pcm-leading-wildcard t)) ;; Emacs 31: partial-completion behaves like substring
 #+end_src
 ** Vertico
@@ -491,6 +491,16 @@ Somewhat useful
 ** Bindings
 #+begin_src emacs-lisp
 (keymap-global-set "M-z" #'zap-up-to-char)
+#+end_src
+** GDB
+#+begin_src emacs-lisp
+(use-package gdb-mi
+  :ensure nil
+  :defer t
+  :custom
+  (gdb-show-main t)
+  (gdb-restore-window-configuration-after-quit t)
+  (gdb-debuginfod-enable-setting nil))
 #+end_src
 ** Dirvish
 Enhancing ~dired~ with Dirvish! A huge thank you to [[https://config.phundrak.com/emacs/packages/emacs-builtin.html#dired][phundrak's config]] and the default [[https://github.com/alexluigit/dirvish/blob/main/docs/CUSTOMIZING.org][docs]].
@@ -707,13 +717,6 @@ I am using this strange code snippet that I got online.
 (use-package envrc
   :ensure t
   :hook (after-init . envrc-global-mode))
-
-(add-to-list 'exec-path "/nix/var/nix/profiles/default/bin")
-(add-to-list 'exec-path (expand-file-name "~/.nix-profile/bin"))
-;; If direnv/nix need PATH updated:
-(setenv "PATH" (concat "/nix/var/nix/profiles/default/bin:"
-                       (expand-file-name "~/.nix-profile/bin")
-                       ":" (getenv "PATH")))
 #+end_src
 
 ** Science
@@ -749,7 +752,9 @@ I am using this strange code snippet that I got online.
   (add-hook 'LaTeX-mode-hook #'turn-on-reftex) ; optional: RefTeX support
   (add-hook 'LaTeX-mode-hook #'visual-line-mode) ; soft wrap long lines
   (add-hook 'LaTeX-mode-hook #'flyspell-mode)   ; spell-check comments/strings
-  (setq-default line-spacing 0.2)   ; extra space between lines
+  (defun jrrom/latex-line-spacing ()
+    (setq-local line-spacing 0.2))
+  (add-hook 'LaTeX-mode-hook #'jrrom/latex-line-spacing)
   (setq TeX-PDF-mode t))      ; default to PDF output
 #+end_src
 ** Web
@@ -776,14 +781,13 @@ I am using this strange code snippet that I got online.
 ** Org
 Making Org look a bit nice. Also making the title large. I set the face sizes and reduce the default indentation of src blocks to 0 to avoid indentation glitches.
 #+begin_src emacs-lisp
-(defun jrrom/org-face-sizes ()
-  (let ((base 1.0))
-    (set-face-attribute 'org-level-1 nil :height 1.25 :weight 'bold)
-    (set-face-attribute 'org-level-2 nil :height 1.17 :weight 'bold)
-    (set-face-attribute 'org-level-3 nil :height 1.12 :weight 'bold)
-    (set-face-attribute 'org-level-4 nil :height 1.05 :weight 'bold)
-    (set-face-attribute 'org-level-5 nil :height 1.0 :weight 'bold)
-    (set-face-attribute 'org-document-title nil :height 1.7 :weight 'bold :inherit 'variable-pitch)))
+(custom-set-faces
+ '(org-document-title ((t (:height 1.7 :weight bold :inherit variable-pitch))))
+ '(org-level-1 ((t (:height 1.25 :weight bold))))
+ '(org-level-2 ((t (:height 1.17 :weight bold))))
+ '(org-level-3 ((t (:height 1.12 :weight bold))))
+ '(org-level-4 ((t (:height 1.05 :weight bold))))
+ '(org-level-5 ((t (:height 1.0  :weight bold)))))
 
 (use-package org
   :ensure nil
@@ -800,31 +804,21 @@ Making Org look a bit nice. Also making the title large. I set the face sizes an
   :hook
   (org-mode . (lambda ()
 				(setq-local line-spacing 0.3)
-				(setq-local fill-column 90)))
-  :config
-  (jrrom/org-face-sizes))
+				(setq-local fill-column 90))))
 #+end_src
 ** Mixed Pitch
 #+begin_src emacs-lisp
-(dolist (face '(org-code
-                org-verbatim
-                org-block
-                org-block-begin-line
-                org-block-end-line
-                org-table
-                org-formula
-                org-meta-line
-                org-drawer
-                org-property-value
-                org-special-keyword
-                org-document-info-keyword
-                org-checkbox
-                org-date
-                org-tag))
-  (set-face-attribute face nil
-                      :inherit 'fixed-pitch))
+(defun jrrom/org-fixed-pitch ()
+  (dolist (face '(org-code org-verbatim org-block
+                  org-block-begin-line org-block-end-line
+                  org-table org-formula org-meta-line
+                  org-drawer org-property-value
+                  org-special-keyword org-document-info-keyword
+                  org-checkbox org-date org-tag))
+    (face-remap-add-relative face :inherit 'fixed-pitch)))
 
 (add-hook 'org-mode-hook #'variable-pitch-mode)
+(add-hook 'org-mode-hook #'jrrom/org-fixed-pitch)
 #+end_src
 ** Org Babel (ob)
 Adding org-src support to some languages.
@@ -900,14 +894,6 @@ Can read PDFs, ePUBs, etc.
                            "sh" "-c" "curl -s -H \"Authorization: Bearer $0\" https://api.cortecs.ai/v1/models | jq -r '.data[].id'"
                            (gptel-api-key-from-auth-source "api.cortecs.ai"))))
         gptel-model "mistral-medium:latest"))
-#+end_src
-** GPTEL Agent
-#+begin_src emacs-lisp
-(use-package gptel-agent
-  :ensure t
-  :after gptel
-  :bind ("C-c a g" . gptel-agent)
-  :config (add-to-list 'gptel-agent-skill-dirs "{{config.constants.repo}}/ai/"))
 #+end_src
 ** Agent Shell
 #+begin_src emacs-lisp
