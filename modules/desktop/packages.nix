@@ -72,7 +72,6 @@
         exiftool
         fd
         ffmpeg
-        gh
         just
         jq
         man-pages
