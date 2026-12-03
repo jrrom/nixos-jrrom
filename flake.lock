@@ -139,11 +139,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794565349,
-        "narHash": "sha256-H6JRHHGD9YBOPe8IvWL6hVWmHTuZAp3VdUivrcY5GYE=",
+        "lastModified": 1796321730,
+        "narHash": "sha256-P8jXFLHbHqXSkWcEo2YwupzNYVA+08lEH21lgJgj1VI=",
         "owner": "jrrom",
         "repo": "desktop-kDrive-flake",
-        "rev": "f62b3d60621f896be70237e6f7d6ff6a9b25dad8",
+        "rev": "92ff6466f710f4df29792ac334d09b9ebcb88348",
         "type": "github"
       },
       "original": {

@@ -384,11 +384,16 @@ Actions at a point.
     (eglot-inlay-hints-mode -1))
   :hook (eglot-managed-mode . jrrom/eglot-no-inlay-hints)
   :bind (:map eglot-mode-map
+              ("<XF86Display>" . eglot-momentary-inlay-hints)
               ("<f7>" . eglot-momentary-inlay-hints))
   :config
   (put 'eglot-flymake-backend 'flymake-always-safe t)
   (setq eglot-cache-session-completions nil))
 #+end_src
+
+#+RESULTS:
+: eglot-momentary-inlay-hints
+
 ** Completion Preview Mode
 #+begin_src emacs-lisp
 (use-package completion-preview
