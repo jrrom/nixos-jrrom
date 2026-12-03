@@ -383,7 +383,10 @@ Actions at a point.
   (defun jrrom/eglot-no-inlay-hints ()
     (eglot-inlay-hints-mode -1))
   :hook (eglot-managed-mode . jrrom/eglot-no-inlay-hints)
+  :bind (:map eglot-mode-map
+              ("<f7>" . eglot-momentary-inlay-hints))
   :config
+  (put 'eglot-flymake-backend 'flymake-always-safe t)
   (setq eglot-cache-session-completions nil))
 #+end_src
 ** Completion Preview Mode
@@ -473,7 +476,16 @@ Autocompletions   Beautiful previews and fast selection, replacement for *Com
 #+begin_src emacs-lisp
 (use-package yasnippet
   :ensure t
-  :hook (prog-mode . yas-minor-mode))
+  :hook (prog-mode . yas-minor-mode)
+  :bind (:map yas-minor-mode-map
+              ("C-c y" . yasnippet-capf))
+  :config
+  (keymap-unset yas-minor-mode-map "TAB" t))
+
+(use-package yasnippet-capf
+  :ensure t
+  :custom
+  (yasnippet-capf-lookup-by 'name))
 
 (use-package yasnippet-snippets   ; optional, ships many built-in snippets
   :ensure t)

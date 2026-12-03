@@ -29,9 +29,8 @@ Never repeat README here. If a convention is missing from README, propose adding
   without asking. Use `nix build --no-link` unless a `./result` link is wanted.
 - You may use `direnv` (including `direnv allow`) and the repo's Nix environment
   (`nix develop`, `nix shell`, `nix run`) for your work. Tell the user when `flake.lock` changes.
-- You maintain `local/ai/` (your skills).
-- Improve your skills as you go: when one is wrong or missing something you ran into, propose
-  the fix (one change, then ask). Follow `writing-skills`.
+- You own `local/ai/` (your skills): fix and improve them yourself as you go, without asking.
+  Follow `writing-skills`. Tell jrrom what you changed.
 
 ## Skills map
 

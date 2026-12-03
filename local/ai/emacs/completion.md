@@ -21,6 +21,34 @@ Eglot and Consult 2026-10, on 2026-11-30. Re-check them on other versions.
 - `cape-capf-super` merges capfs; `cape-interactive` / an interactive capf (e.g. `yasnippet-capf`)
   completes from one source on its own key.
 - `completion-preview-mode` shows the first candidate inline, using the same capfs.
+
+## Who gets TAB
+
+*(snapshot: Emacs 31.1, yasnippet 20250602.1342, yasnippet-capf 20250520.1105, Linux x86_64, 2026-12-03)*
+
+- Minor-mode maps beat the major-mode and global maps for TAB. Check with
+  `(key-binding (kbd "TAB"))` at the spot. The global `indent-for-tab-command` completes only
+  with `tab-always-indent` `'complete` and only if the line was already indented.
+- `completion-preview-active-mode-map` binds `C-i` (TAB) to `completion-preview-insert` while a
+  preview shows. No preview below `completion-preview-minimum-symbol-length` chars of symbol.
+- `yas-minor-mode-map` binds TAB to `yas-maybe-expand`: it expands whenever a snippet key is
+  before point, so one-letter keys hijack TAB (Python's `return` snippet has key `r`).
+  Remove it with `(keymap-unset yas-minor-mode-map "TAB" t)` (YASnippet manual, "Trigger key").
+- `yasnippet-capf` called interactively runs `completion-at-point` with only itself, so it uses
+  `completion-in-region-function` (Consult) like Eglot. It needs a symbol before point.
+  `yasnippet-capf-lookup-by` `'key` (default) matches keys; `'name` matches snippet names.
+
+## Eglot diagnostics and hints
+
+*(snapshot: Emacs 31.1 with bundled Eglot 1.24.31, Linux x86_64, 2026-12-03)*
+
+- Flymake runs a backend only if `(trusted-content-p)` or the backend has the
+  `flymake-always-safe` property (`flymake--run-backend`). Eglot doesn't set it, so in
+  untrusted files diagnostics vanish with "Disabling eglot-flymake-backend in X (untrusted content)".
+  Fix: `(put 'eglot-flymake-backend 'flymake-always-safe t)` or add dirs to `trusted-content`.
+- `eglot-momentary-inlay-hints` shows hints while its key is held. Bind it to one
+  auto-repeating key in `eglot-mode-map` (manual: `[f7]`); it turns `eglot-inlay-hints-mode` off.
+- Eglot uses pull diagnostics (`textDocument/diagnostic`) when the server has `diagnosticProvider`.
 - Eglot: `eglot-server-programs` maps modes to servers (`eglot-alternatives` for several);
   `eglot-ensure` on a mode hook starts it automatically; disable features with
   `eglot-ignored-server-capabilities` (e.g. `:inlayHintProvider`).

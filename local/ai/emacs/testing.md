@@ -11,6 +11,20 @@
   state (recentf, …) on exit. Use a throwaway `HOME` *and* `XDG_CONFIG_HOME`.
 - Some modes check `noninteractive` and never enable in batch; faces have no real heights there.
 - `eglot-ensure` never starts a server in batch (it waits for a command); use
-  `(apply #'eglot (eglot--guess-contact))`.
+  `(require 'eglot)` then `(apply #'eglot (eglot--guess-contact))`. Without the `require`,
+  `eglot--guess-contact` is void (it isn't autoloaded). Then wait with
+  `(dotimes (_ 40) (accept-process-output nil 0.25))`.
+- Reproduce what the user types with `(execute-kbd-macro (kbd "f r o m SPC r TAB"))`: it runs
+  the real key bindings and `post-command-hook`. Log `(key-binding (kbd "TAB"))` after each
+  key to see which minor-mode map wins.
+- Idle timers never fire in batch. Fire one by hand:
+  `(apply (timer--function tm) (timer--args tm))` (e.g. `completion-preview--timer`).
+- Replace `completion-in-region-function` with a logger to see what a capf offers without a
+  minibuffer; `completion-all-completions` returns a list whose last cdr is a number.
+- Testing a config block that adds a package: `:ensure t` fails in batch if package.el doesn't
+  know it ("Package ‘x’ is unavailable"); set `use-package-ensure-function` to `#'ignore`.
+  Building the real Emacs with Nix avoids this.
+
+*(snapshot for the lines above: Emacs 31.1, Linux x86_64, 2026-12-03)*
 - `(byte-compile-file "x.el")` reports undefined functions and free variables. Lazily loaded
   packages give harmless "might not be defined at runtime" warnings.

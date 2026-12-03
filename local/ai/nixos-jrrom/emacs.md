@@ -6,6 +6,8 @@ General Emacs knowledge is in the `emacs` skill.
   `emacsWithPackagesFromUsePackage`. External programs go in `packages.nix`.
 - `config.org` is a template: `{{config.constants.…}}` and `{{secrets.authinfo}}` are filled
   in by `render` in `emacs.nix`. New placeholders must be added to the attrset given to `render`.
+- jrrom starts Eglot by hand (`M-x eglot`); don't add `eglot-ensure` hooks or suggest them.
+  When testing Eglot problems, start it the same way, not through a hook.
 - The theme file is generated outside this repo (see the Theme section of `config.org` for
   where it's loaded from); don't manage it here.
 

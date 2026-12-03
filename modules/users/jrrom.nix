@@ -176,6 +176,8 @@ in
           `tools <keyword>` (package name, commands and description).
         - Skills: read and edit them in `${c.repo}/local/ai`; the copies in the skills
           directory are read-only links into the Nix store.
+        - You own your skills: fix and improve them yourself, without asking me first. The
+          one-change-at-a-time rule below is for my files, not for your skills.
         - One change at a time: make one small change, show it, and ask before the next. Never
           rewrite whole files or touch many places at once. Ask before adding comments or prose.
         - How to ask: if the answer fits a few fixed choices, ask with clickable options. If you
