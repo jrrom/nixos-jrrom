@@ -21,6 +21,11 @@
         networking.hostId = "ede53986"; # ZFS
         time.timeZone = "Europe/Paris";
 
+        nix.settings = {
+          max-jobs = 8;
+          cores = 2;
+        };
+
         system.stateVersion = "25.05";
       })
     ];
