@@ -116,8 +116,8 @@ in
             # nixos-jrrom
             "Bash(os-commit)"
             "Bash(os-switch)"
-            "Bash(os-remote)"
-            "Bash(os-all)"
+            "Bash(os-switch-oracle)"
+            "Bash(os-switch-all)"
             "Bash(os-infra *)"
             "Bash(nh *)"
             "Bash(nixos-rebuild *)"
@@ -178,6 +178,8 @@ in
           directory are read-only links into the Nix store.
         - You own your skills: fix and improve them yourself, without asking me first. The
           one-change-at-a-time rule below is for my files, not for your skills.
+        - Before creating or editing any skill file, load the `writing-skills` skill and follow
+          it, every time, even for a one-line edit.
         - One change at a time: make one small change, show it, and ask before the next. Never
           rewrite whole files or touch many places at once. Ask before adding comments or prose.
         - How to ask: if the answer fits a few fixed choices, ask with clickable options. If you

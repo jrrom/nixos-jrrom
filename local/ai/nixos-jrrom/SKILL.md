@@ -7,7 +7,8 @@ description: How the AI works with jrrom in the nixos-jrrom repo - rules, checki
 
 ## Division
 
-Read [README.org](/home/jrrom/nixos-jrrom/README.org) first.
+Read [README.org](/home/jrrom/nixos-jrrom/README.org) first, before answering anything, even a
+one-line question. Before working in a submodule (`local/<flake>`), read its own README too.
 
 | README.org                                      | This skill                                  |
 |-------------------------------------------------|---------------------------------------------|
