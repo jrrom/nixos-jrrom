@@ -10,5 +10,7 @@
 - Batch mode uses `~/.emacs.d`, or `$XDG_CONFIG_HOME/emacs` if that's missing, and writes
   state (recentf, …) on exit. Use a throwaway `HOME` *and* `XDG_CONFIG_HOME`.
 - Some modes check `noninteractive` and never enable in batch; faces have no real heights there.
+- `eglot-ensure` never starts a server in batch (it waits for a command); use
+  `(apply #'eglot (eglot--guess-contact))`.
 - `(byte-compile-file "x.el")` reports undefined functions and free variables. Lazily loaded
   packages give harmless "might not be defined at runtime" warnings.

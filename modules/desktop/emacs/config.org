@@ -393,6 +393,7 @@ Actions at a point.
   :hook (prog-mode . completion-preview-mode)
   :config
   (setq completion-preview-minimum-symbol-length 2)
+  (setq completion-preview-idle-delay 0.2)
   :bind (:map completion-preview-active-mode-map
               ("M-n" . completion-preview-next-candidate)
               ("M-p" . completion-preview-prev-candidate)
@@ -774,6 +775,11 @@ I am using this strange code snippet that I got online.
   :config
   (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
   (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode)))
+
+(use-package php-ts-mode
+  :ensure nil
+  :custom
+  (php-ts-mode-html-relative-indent nil))
 #+end_src
 
 

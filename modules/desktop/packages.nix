@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.nixosModules.desktop = { pkgs, ... }: {
+  flake.nixosModules.desktop = { config, pkgs, ... }: {
     imports = [ inputs.kDrive.nixosModules.default ];
 
     # --- Programs with NixOS modules ---
@@ -21,6 +21,18 @@
       enable = true;
       enable32Bit = true;
     };
+
+    environment.etc."tools-index".source = pkgs.runCommand "tools-index" { } ''
+      {
+      ${pkgs.lib.concatMapStrings (
+        p: with pkgs.lib; ''
+          printf '%s (%s): %s\n' ${escapeShellArg (getName p)} "$(echo $(ls ${getBin p}/bin 2>/dev/null))" ${
+            escapeShellArg (p.meta.description or "")
+          }
+        ''
+      ) config.environment.systemPackages}
+      } | sort -u > $out
+    '';
 
     fonts.packages = with pkgs; [
       alegreya
@@ -62,9 +74,11 @@
 
       # --- Shell ---
       ++ (with pkgs; [
+        ast-grep
         bats
         busybox
         curl
+        deadnix
         delta
         dix
         dust
@@ -80,8 +94,12 @@
         oci-cli
         ouch
         procs
+        ripgrep-all
+        shellcheck
+        statix
         timg
         tldr
+        (writeShellScriptBin "tools" ''grep -i -- "$*" /etc/tools-index'')
         tree
         unrar
         unrtf
@@ -91,6 +109,7 @@
         xdg-ninja
         xh
         yad
+        yq-go
         zoxide
       ])
 

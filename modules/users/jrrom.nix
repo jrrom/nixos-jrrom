@@ -1,4 +1,7 @@
 { self, config, ... }:
+let
+  c = config.constants;
+in
 {
   flake.nixosModules.jrrom = { config, ... }: {
     sops.secrets.jrrom-password.neededForUsers = true;
@@ -82,6 +85,11 @@
         };
 
         permissions = {
+          allow = [
+            "Bash(tools *)"
+            "Read(//etc/tools-index)"
+          ];
+
           ask = [
             # git
             "Bash(git commit)"
@@ -126,8 +134,18 @@
             "Read(//persistence/var/lib/sops-nix/**)"
             "Read(~/.ssh/**)"
             "Read(**/key.txt)"
+            "Read(~/kDrive/**)"
+            "Read(/${c.repo}/secrets/**)"
+            "Read(/${c.repo}/.sops.yaml)"
+            "Read(/${c.repo}/modules/infra/terraform.tfstate)"
             "Bash(sops *)"
             "Bash(git push --force *)"
+          ];
+
+          # Readable without prompts; the deny rules above still win
+          additionalDirectories = [
+            c.repo
+            "${config.home.homeDirectory}/Educational"
           ];
 
           disableBypassPermissionsMode = "disable"; # no "skip all permission prompts" mode
@@ -151,9 +169,13 @@
         - We don't use CLAUDE.md. You always have to check the README (README.md or README.org)
           of a project.
         - Don't read or decrypt secrets: no `sops -d`, nothing in /run/secrets or secrets/.
-        - `~/kDrive` is strictly off limits: no reading, listing or searching. Only exception:
-          `~/kDrive/Library/Educational`: books as PDF and ePub. When a relevant book is there,
+        - `~/kDrive` is strictly off limits: no reading, listing or searching.
+        - `~/Educational` holds books as PDF and ePub. When a relevant book is there,
           prefer it as a source and cite it (title, chapter or page).
+        - Before writing a script or saying a tool is missing, search installed tools with
+          `tools <keyword>` (package name, commands and description).
+        - Skills: read and edit them in `${c.repo}/local/ai`; the copies in the skills
+          directory are read-only links into the Nix store.
         - One change at a time: make one small change, show it, and ask before the next. Never
           rewrite whole files or touch many places at once. Ask before adding comments or prose.
         - How to ask: if the answer fits a few fixed choices, ask with clickable options. If you
@@ -163,9 +185,18 @@
           accurate. Read installed code in `/nix/store` to verify, but never cite store paths.
         - Keep track of unfinished business (open questions, skipped or deferred steps) and
           bring it up when a task ends or I ask what's next.
-        - In skills and notes, prefer the command that finds a fact over the fact itself
-          (`nix --version`, not "uses Lix"). When a fact can't be looked up cheaply, mark it as
-          a snapshot with the version and date it was verified.
+        - Snapshots in skills and notes: skills must stay usable years from now and on any
+          platform, so every fact, command, result and output gets a command or a snapshot.
+          - Plain only if true on every version and platform (my rules and preferences, core
+            language semantics, POSIX). When in doubt, it is not plain.
+          - Cheap to re-check (versions, option defaults, installed programs, paths, repo
+            contents): write the command that finds it (`nix --version`, not "uses Lix").
+          - Anything else, including every command, result and quoted output: mark it
+            `*(snapshot: <tool> <version>, <platform>, <YYYY-MM-DD>)*`, with the version from
+            the tool, the platform from `uname -sm` (plus distro if it matters) and the date
+            from `date -I`.
+          - Lines sharing one snapshot get it once, in the file or section header.
+          - Re-checking a snapshot updates its date; if it turns out wrong, fix or delete it.
         - Before relying on a skill's claim, check it against reality; if it's outdated, fix
           the skill.
         - When starting work in a repo, skim recent `git log` (and `git status`) for changes I
