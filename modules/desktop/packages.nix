@@ -129,7 +129,7 @@
         gnumake
 
         # Documents
-        plantuml-c4
+        plantuml
         ghostscript
         graphviz
         texlab
