@@ -31,6 +31,12 @@ in
 
     # --- Session variables; XDG base dirs keep $HOME clean ---
     environment.sessionVariables = {
+      inherit
+        XDG_CACHE_HOME
+        XDG_CONFIG_HOME
+        XDG_DATA_HOME
+        XDG_STATE_HOME
+        ;
       XDG_DATA_DIRS = [
         "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
       ];
@@ -38,7 +44,7 @@ in
 
       ANDROID_USER_HOME = "${XDG_DATA_HOME}/android";
       ANDROID_AVD_HOME = "${XDG_DATA_HOME}/android/avd";
-      HISTFILE = "${XDG_STATE_HOME}/bash/history";
+      HISTFILE = "${XDG_STATE_HOME}/bash_history";
       PYTHON_HISTORY = "${XDG_STATE_HOME}/python_history";
 
       _JAVA_AWT_WM_NONREPARENTING = "1";
@@ -51,7 +57,7 @@ in
 
       AIDER_CONFIG_FILE = "${XDG_CONFIG_HOME}/aider/config.yml";
       AIDER_DARK_MODE = "true";
-      JULIA_DEPOT_PATH = "${XDG_DATA_HOME}/julia:$JULIA_DEPOT_PATH";
+      JULIA_DEPOT_PATH = "${XDG_DATA_HOME}/julia:";
       NODE_REPL_HISTORY = "${XDG_STATE_HOME}/node_repl_history";
       CLAUDE_CONFIG_DIR = "${XDG_CONFIG_HOME}/claude";
     };

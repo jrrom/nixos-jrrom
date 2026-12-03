@@ -159,6 +159,7 @@
             beautifulsoup4
             requests
             numpy
+            rich
           ]
         ))
         basedpyright
