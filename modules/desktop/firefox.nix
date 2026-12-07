@@ -4,15 +4,12 @@ let
 in
 {
   flake.nixosModules.desktop = { ... }: {
-    # Overlays must be set on NixOS: home-manager uses the system pkgs (useGlobalPkgs)
     nixpkgs.overlays = [ inputs.nur.overlays.default ];
   };
 
   flake.homeModules.desktop = { config, pkgs, ... }: {
-    # Firefox rewrites profiles.ini on start; always replace it with ours
     home.file.".config/mozilla/firefox/profiles.ini".force = true;
 
-    # Also installs KeePassXC's native messaging manifest for Firefox
     programs.keepassxc = {
       enable = true;
       settings = {
@@ -20,12 +17,11 @@ in
         GUI.ApplicationTheme = "dark";
         Browser = {
           Enabled = true;
-          UpdateBinaryPath = false; # Home Manager writes the manifest
+          UpdateBinaryPath = false;
         };
       };
     };
 
-    # Tridactyl replaces the new tab page; about:blank keeps it empty
     xdg.configFile."tridactyl/tridactylrc".text = ''
       set newtab about:blank
     '';
@@ -76,7 +72,7 @@ in
         Homepage = {
           URL = "http://${c.selfhosted.host}:${toString c.selfhosted.ports.gatus}";
           StartPage = "homepage-locked";
-          Locked = true; # unlocked, it is only a default that prefs.js overrides
+          Locked = true;
         };
         NewTabPage = false;
 

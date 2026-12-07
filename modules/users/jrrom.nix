@@ -79,6 +79,7 @@ in
       skills = ../../local/ai;
 
       settings = {
+        autoMemoryEnabled = false;
         attribution = {
           commit = "";
           pr = "";

@@ -32,6 +32,9 @@ Never repeat README here. If a convention is missing from README, propose adding
   (`nix develop`, `nix shell`, `nix run`) for your work. Tell the user when `flake.lock` changes.
 - You own `local/ai/` (your skills): fix and improve them yourself as you go, without asking.
   Follow `writing-skills`. Tell jrrom what you changed.
+- **Goal before cause**: the outcome jrrom asks for is the problem; other symptoms they mention
+  are context. If unsure which is which, ask before investigating or editing.
+- When asked "did you fix it?", answer yes or no first, then what was actually verified.
 
 ## Skills map
 
