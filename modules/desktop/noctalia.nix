@@ -80,7 +80,7 @@ in
     programs.noctalia.enable = true;
     programs.noctalia.settings = {
       shell.launch_apps_as_systemd_services = true;
-      shell.greeter_sync.auto_sync = true;
+      shell.greeter_sync.auto_sync = config.home.username == c.admin;
       shell.font_family = c.font.sans;
       shell.panel.control_center_placement = "floating";
 

@@ -35,7 +35,9 @@ Eglot and Consult 2026-10, on 2026-11-30. Re-check them on other versions.
   before point, so one-letter keys hijack TAB (Python's `return` snippet has key `r`).
   Remove it with `(keymap-unset yas-minor-mode-map "TAB" t)` (YASnippet manual, "Trigger key").
 - `yasnippet-capf` called interactively runs `completion-at-point` with only itself, so it uses
-  `completion-in-region-function` (Consult) like Eglot. It needs a symbol before point.
+  `completion-in-region-function` (Consult) like Eglot. It needs a symbol before point; on
+  blank space it returns nil ("No completions"). There, use `yas-insert-snippet`
+  (`C-c & C-s` in `yas-minor-mode-map`): it lists all snippets via `completing-read`.
   `yasnippet-capf-lookup-by` `'key` (default) matches keys; `'name` matches snippet names.
 
 ## Eglot diagnostics and hints

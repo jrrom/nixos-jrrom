@@ -55,7 +55,6 @@
         godot
         jetbrains.datagrip
         jetbrains.idea
-        keepassxc
         libreoffice
         logisim-evolution
         qbittorrent

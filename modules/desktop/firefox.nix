@@ -12,6 +12,24 @@ in
     # Firefox rewrites profiles.ini on start; always replace it with ours
     home.file.".config/mozilla/firefox/profiles.ini".force = true;
 
+    # Also installs KeePassXC's native messaging manifest for Firefox
+    programs.keepassxc = {
+      enable = true;
+      settings = {
+        General.ConfigVersion = 2;
+        GUI.ApplicationTheme = "dark";
+        Browser = {
+          Enabled = true;
+          UpdateBinaryPath = false; # Home Manager writes the manifest
+        };
+      };
+    };
+
+    # Tridactyl replaces the new tab page; about:blank keeps it empty
+    xdg.configFile."tridactyl/tridactylrc".text = ''
+      set newtab about:blank
+    '';
+
     programs.firefox = {
       enable = true;
       package = pkgs.firefox;
@@ -41,6 +59,7 @@ in
       };
 
       globalExtensions = with pkgs.nur.repos.rycee.firefox-addons; [
+        keepassxc-browser
         linkding-extension
         pywalfox
         tridactyl
@@ -56,7 +75,8 @@ in
 
         Homepage = {
           URL = "http://${c.selfhosted.host}:${toString c.selfhosted.ports.gatus}";
-          StartPage = "homepage";
+          StartPage = "homepage-locked";
+          Locked = true; # unlocked, it is only a default that prefs.js overrides
         };
         NewTabPage = false;
 
