@@ -54,5 +54,21 @@ Eglot and Consult 2026-10, on 2026-11-30. Re-check them on other versions.
 - Eglot: `eglot-server-programs` maps modes to servers (`eglot-alternatives` for several);
   `eglot-ensure` on a mode hook starts it automatically; disable features with
   `eglot-ignored-server-capabilities` (e.g. `:inlayHintProvider`).
+
+## Eglot workspace configuration
+
+*(snapshot: Emacs 31.1 with bundled Eglot 1.24.31, Linux x86_64, 2026-12-08)*
+
+- The server process starts with `default-directory` = `(project-root project)` (`eglot--connect`).
+- `eglot-workspace-configuration` may be a function of the server, run with `default-directory`
+  at the project root (or the file's directory when the server asks with a `scopeUri`).
+  A function as `setq-default` value configures every project without `.dir-locals.el`.
+- `.dir-locals.el` still wins: `eglot--workspace-configuration-plist` runs
+  `hack-dir-local-variables-non-file-buffer` before reading the variable.
+  Function values are not `safe-local-variable`; set them globally, not in dir-locals.
+- Show what the server gets: `M-x eglot-show-workspace-configuration`.
+
+## Eglot logs
+
 - Eglot problems: `M-x eglot-events-buffer` (needs `eglot-events-buffer-config` `:size` > 0),
   `M-x eglot-stderr-buffer`, `M-x eglot-reconnect`.

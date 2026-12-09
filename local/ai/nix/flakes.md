@@ -5,6 +5,9 @@
 - Flakes only see files tracked by git. An untracked file is invisible ("path does not exist").
 - A `path:` ref (`nix build path:.#foo`) includes untracked files, but copies the whole
   directory into the store.
+- `builtins.getFlake (toString ./.)` fetches as `path:`: it copies untracked files too and fails
+  on dangling symlinks such as Emacs lock files (`.#foo`). Use `"git+file://" + toString ./.`
+  in git repos. *(snapshot: Lix 2.95.4, Linux x86_64, 2026-12-08)*
 - `nix build` creates a `./result` symlink; `--no-link --print-out-paths` doesn't.
 
 ## Finding things

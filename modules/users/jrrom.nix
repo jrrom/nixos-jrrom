@@ -62,7 +62,7 @@ in
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
-      matchBlocks."*".identityFile = "/run/secrets/ssh-key";
+      settings."*".IdentityFile = "/run/secrets/ssh-key";
     };
 
     programs.umbriel.settings.general.autostart = [

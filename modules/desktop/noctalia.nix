@@ -40,8 +40,9 @@ in
   flake.homeModules.desktop = { config, pkgs, ... }: {
     imports = [ inputs.noctalia.homeModules.default ];
 
-    # --- Toolkit theming (Noctalia's templates recolour these) ---
+    # --- Toolkit theming ---
     gtk = {
+      gtk3.extraConfig.gtk-key-theme-name = "Emacs";
       enable = true;
       theme = null;
       gtk4.theme = null;

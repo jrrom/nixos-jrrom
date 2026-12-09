@@ -141,5 +141,12 @@ in
           }
         ];
       };
+
+      # --- languagetool ---
+      services.languagetool = {
+        port = ports.languagetool;
+        enable = true;
+        public = true;
+      };
     };
 }

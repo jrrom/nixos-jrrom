@@ -10,3 +10,4 @@ description: General Nix know-how - flakes, devShells, .envrc/direnv, nix CLI co
 | `flakes.md`    | Flakes and git, finding things, devShells and `.envrc`  |
 | `language.md`  | Writing Nix: modules, overlays, overrides, inputs       |
 | `debugging.md` | Evaluation and build errors                             |
+| `nixd.md`      | nixd settings, option sets, flake-parts options         |

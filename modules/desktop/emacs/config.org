@@ -732,6 +732,18 @@ I am using this strange code snippet that I got online.
   :ensure t
   :mode "\\.nix\\'")
 
+(defun jrrom/nixd-workspace-configuration (_server)
+  (when (file-exists-p "flake.nix")
+    (let ((flake "(builtins.getFlake (\"git+file://\" + toString ./.))"))
+      `(:nixd
+        (:options
+         (:flake-parts
+          (:expr ,(concat flake ".debug.options or { }"))
+          :flake-parts-per-system
+          (:expr ,(concat flake ".currentSystem.options or { }"))))))))
+
+(setq-default eglot-workspace-configuration #'jrrom/nixd-workspace-configuration)
+
 (use-package envrc
   :ensure t
   :hook (after-init . envrc-global-mode))

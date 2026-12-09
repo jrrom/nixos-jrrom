@@ -28,3 +28,12 @@
 *(snapshot for the lines above: Emacs 31.1, Linux x86_64, 2026-12-03)*
 - `(byte-compile-file "x.el")` reports undefined functions and free variables. Lazily loaded
   packages give harmless "might not be defined at runtime" warnings.
+
+*(snapshot for the lines below: Emacs 31.1 with bundled Eglot 1.24.31, Linux x86_64, 2026-12-08)*
+- `eglot`'s arguments are `(MANAGED-MODES PROJECT CLASS CONTACT LANGUAGE-IDS)`, e.g.
+  `(eglot '(nix-mode) (project-current) 'eglot-lsp-server '("nixd") '("nix"))`.
+- A working completion may come from the server's defaults, not your settings: dump the
+  `*EGLOT (…) stderr*` buffer and grep it for errors before calling a config verified.
+- Editing a file buffer in batch creates an Emacs lock file (`.#name`, a dangling symlink);
+  tools that copy the directory can choke on it.
+- `--batch` implies `-q`, which also skips `default.el`; load it with `-l default`.

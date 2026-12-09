@@ -8,6 +8,10 @@ General Emacs knowledge is in the `emacs` skill.
   in by `render` in `emacs.nix`. New placeholders must be added to the attrset given to `render`.
 - jrrom starts Eglot by hand (`M-x eglot`); don't add `eglot-ensure` hooks or suggest them.
   When testing Eglot problems, start it the same way, not through a hook.
+- nixd gets its settings for every flake project from `jrrom/nixd-workspace-configuration`
+  (grep it in `config.org`); method in `nixd.md` of the `nix` skill. It only adds the
+  flake-parts option sets; jrrom puts `debug = true;` in each flake-parts project and doesn't
+  want the re-run-`outputs` workaround.
 - The theme file is generated outside this repo (see the Theme section of `config.org` for
   where it's loaded from); don't manage it here.
 
@@ -25,4 +29,10 @@ nix-store -qR <emacs-out> | grep emacs-default
 ```
 
 Batch-load it as in `testing.md` of the `emacs` skill. Always use a throwaway `HOME` and
-`XDG_CONFIG_HOME` (copy the theme file in); the real Emacs config directory must not be touched.
+`XDG_CONFIG_HOME`; the real Emacs config directory must not be touched. Copy the theme in, or
+`load-theme` fails:
+
+```sh
+mkdir -p "$XDG_CONFIG_HOME/emacs" && cp -r ~/.config/emacs/themes "$XDG_CONFIG_HOME/emacs/"
+<emacs-out>/bin/emacs --batch -l default --eval '…'   # -l default: --batch skips default.el
+```
