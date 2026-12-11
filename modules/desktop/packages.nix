@@ -52,9 +52,9 @@
       (with pkgs; [
         aseprite
         blender
+        datagrip
         godot
-        jetbrains.datagrip
-        jetbrains.idea
+        intellij-idea
         libreoffice
         logisim-evolution
         mpv

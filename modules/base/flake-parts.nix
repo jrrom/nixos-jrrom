@@ -133,6 +133,7 @@ in
               ]))
             ];
             text = ''
+              trap 'echo >&2 "os-${name}: \"$BASH_COMMAND\" failed with status $?; the steps after it were skipped."' ERR
               cd "$(git rev-parse --show-toplevel)"
             ''
             + lib.concatLines stepList;
