@@ -9,9 +9,12 @@ General Emacs knowledge is in the `emacs` skill.
 - jrrom starts Eglot by hand (`M-x eglot`); don't add `eglot-ensure` hooks or suggest them.
   When testing Eglot problems, start it the same way, not through a hook.
 - nixd gets its settings for every flake project from `jrrom/nixd-workspace-configuration`
-  (grep it in `config.org`); method in `nixd.md` of the `nix` skill. It only adds the
-  flake-parts option sets; jrrom puts `debug = true;` in each flake-parts project and doesn't
-  want the re-run-`outputs` workaround.
+  (grep it in `config.org`); method in `nixd.md` of the `nix` skill. It adds the two
+  flake-parts option sets and a Home Manager set from `nixosConfigurations.<(system-name)>`;
+  jrrom puts `debug = true;` in each flake-parts project and doesn't want the
+  re-run-`outputs` workaround. jrrom prefers the simplest form (hostname over host search).
+- An undefined package in `packages.nix` breaks the Emacs build test too; test Elisp changes
+  with the installed Emacs (`emacs -Q --batch`, wrapper keeps packages on the load path) instead.
 - The theme file is generated outside this repo (see the Theme section of `config.org` for
   where it's loaded from); don't manage it here.
 

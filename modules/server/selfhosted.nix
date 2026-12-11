@@ -4,9 +4,8 @@ let
   port = name: toString ports.${name};
 
   admin = "jrrom";
-  topic = "alerts"; # ntfy topic: Gatus sends here, your account is subscribed to it
+  topic = "alerts";
 
-  # Gatus check: alerts through ntfy after 2 failures in a row
   check = name: url: interval: condition: {
     inherit name url interval;
     conditions = [ condition ];
@@ -19,7 +18,6 @@ let
   };
   up = "[STATUS] == 200";
 
-  # Every public website: up, domain expiry (30 days), certificate expiry (10 days)
   watch = name: url: [
     (check name url "2m" up)
     (check "${name}-domain" url "24h" "[DOMAIN_EXPIRATION] > 720h")
@@ -68,9 +66,9 @@ in
           alerting.ntfy = {
             url = url "ntfy";
             inherit topic;
-            token = "\${NTFY_TOKEN}"; # Gatus fills this in from environmentFile
+            token = "\${NTFY_TOKEN}";
             click = url "gatus";
-            default-alert.send-on-resolved = true; # also notify when it's back up
+            default-alert.send-on-resolved = true;
           };
 
           endpoints =
@@ -93,13 +91,12 @@ in
         settings = {
           base-url = url "ntfy";
           listen-http = ":${port "ntfy"}";
-          auth-default-access = "deny-all"; # nothing without logging in
+          auth-default-access = "deny-all";
           enable-login = true;
         };
       };
 
-      # Subscribe your ntfy account to `topic`; the web app shows it after login.
-      # Runs after every ntfy start. If already subscribed, ntfy just says so.
+      # Subscribes ntfy account to `topic`
       systemd.services.ntfy-subscribe = {
         after = [ "ntfy-sh.service" ];
         requires = [ "ntfy-sh.service" ];
@@ -124,7 +121,7 @@ in
       };
       services.linkding = {
         enable = true;
-        address = "0.0.0.0"; # default is localhost only
+        address = "0.0.0.0";
         port = ports.linkding;
         environmentFile = templates."linkding.env".path;
       };
@@ -140,13 +137,6 @@ in
             port = ports.pdf;
           }
         ];
-      };
-
-      # --- languagetool ---
-      services.languagetool = {
-        port = ports.languagetool;
-        enable = true;
-        public = true;
       };
     };
 }

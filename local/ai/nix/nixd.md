@@ -28,6 +28,10 @@ Upstream docs: `nixd/docs/configuration.md` in github.com/nix-community/nixd.
   at launch (`LifeTime.cpp`), and configured sets are only added by name. Don't redefine `nixos`
   unless the project has its own NixOS configurations.
 - NixOS/Home Manager sets taken from `nixosConfigurations` are empty in projects without them.
+- Home Manager as a NixOS module (upstream `docs/configuration.md`, option B):
+  `….nixosConfigurations.<name>.options.home-manager.users.type.getSubOptions [ ]`.
+  Safe in any flake: `(….getSubOptions or (_: { })) [ ]`. Items show detail `home-manager | <type>`.
+  *(snapshot: nixd 2.9.4, Linux x86_64, 2026-12-11)*
 - flake-parts exposes options only with `debug = true;` in the `mkFlake` module
   (`modules/debug.nix`): `debug.options` (top level), `currentSystem.options` (`perSystem`,
   impure only). Generic expr: `(builtins.getFlake ("git+file://" + toString ./.)).debug.options or { }`.

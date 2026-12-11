@@ -57,6 +57,7 @@
         jetbrains.idea
         libreoffice
         logisim-evolution
+        mpv
         qbittorrent
         simple-scan
         strawberry
@@ -102,7 +103,6 @@
         tree
         unrar
         unrtf
-        unzip
         wget
         wl-clipboard
         xdg-ninja
@@ -135,6 +135,7 @@
         texliveFull
         typst
         tinymist
+        harper
 
         # Nix
         nixd
