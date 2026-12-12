@@ -12,4 +12,4 @@ creation_rules:
   - path_regex: secrets/infra\.yaml$
     key_groups: [{ age: [*admin] }]
   - path_regex: secrets/shared\.yaml$
-    key_groups: [{ age: [*admin, *jrrom, *oracle] }]
+    key_groups: [{ age: [*admin, *jrrom, *oracle, *phone] }]
