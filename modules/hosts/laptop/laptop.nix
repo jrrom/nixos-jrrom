@@ -9,7 +9,7 @@
       jrrom
       gamer
 
-      ({ ... }: {
+      ({ config, ... }: {
         imports = [
           inputs.disko.nixosModules.default
           inputs.impermanence.nixosModules.impermanence
@@ -25,6 +25,24 @@
           max-jobs = 8;
           cores = 2;
         };
+
+        sops.secrets.ssh-host-key = { };
+        services.openssh = {
+          enable = true;
+          openFirewall = false;
+          hostKeys = [
+            {
+              path = config.sops.secrets.ssh-host-key.path;
+              type = "mldsa44-ed25519";
+            }
+          ];
+          settings = {
+            PasswordAuthentication = false;
+            KbdInteractiveAuthentication = false;
+            PermitRootLogin = "no";
+          };
+        };
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
         system.stateVersion = "25.05";
       })

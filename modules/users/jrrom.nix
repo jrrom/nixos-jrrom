@@ -29,9 +29,28 @@ in
         "scanner"
         "lp"
       ];
+      openssh.authorizedKeys.keys = c.sshKeys;
     };
 
     nix.settings.trusted-users = [ "jrrom" ];
+
+    programs.kdeconnect = {
+      enable = true;
+      openFirewall = false;
+    };
+    networking.firewall.interfaces.tailscale0 =
+      let
+        kdeconnect = [
+          {
+            from = 1714;
+            to = 1764;
+          }
+        ];
+      in
+      {
+        allowedTCPPortRanges = kdeconnect;
+        allowedUDPPortRanges = kdeconnect;
+      };
 
     home-manager.users.jrrom.imports = [ self.homeModules.jrrom ];
   };
@@ -50,6 +69,8 @@ in
       enable = true;
       gitCredentialHelper.enable = true;
     };
+
+    services.kdeconnect.enable = true;
 
     programs.jujutsu = {
       enable = true;
