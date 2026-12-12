@@ -54,7 +54,6 @@
           linkding = 9090;
           ntfy = 2586;
           pdf = 8123;
-          languagetool = 42069;
         };
       };
     };
