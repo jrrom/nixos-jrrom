@@ -3,7 +3,7 @@ let
   c = config.constants;
 in
 {
-  flake.nixosModules.jrrom = { config, ... }: {
+  flake.nixosModules.jrrom = { config, pkgs, ... }: {
     sops.secrets.jrrom-password.neededForUsers = true;
     sops.secrets.ssh-key = {
       owner = "jrrom";
@@ -37,6 +37,15 @@ in
     programs.kdeconnect = {
       enable = true;
       openFirewall = false;
+      package = pkgs.kdePackages.kdeconnect-kde.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace plugins/mousepad/x11remoteinput.cpp \
+            --replace-fail "XWarpPointer(display, None, None, 0, 0, 0, 0, (int)dx, (int)dy);" \
+                           "XTestFakeRelativeMotionEvent(display, (int)dx, (int)dy, CurrentTime);" \
+            --replace-fail "XWarpPointer(display, None, rootWindow, 0, 0, 0, 0, (int)x, (int)y);" \
+                           "XTestFakeMotionEvent(display, DefaultScreen(display), (int)x, (int)y, CurrentTime);"
+        '';
+      });
     };
     networking.firewall.interfaces.tailscale0 =
       let
@@ -55,7 +64,7 @@ in
     home-manager.users.jrrom.imports = [ self.homeModules.jrrom ];
   };
 
-  flake.homeModules.jrrom = { config, ... }: {
+  flake.homeModules.jrrom = { config, osConfig, ... }: {
     programs.git = {
       enable = true;
       settings.user = {
@@ -70,7 +79,10 @@ in
       gitCredentialHelper.enable = true;
     };
 
-    services.kdeconnect.enable = true;
+    services.kdeconnect = {
+      enable = true;
+      package = osConfig.programs.kdeconnect.package;
+    };
     systemd.user.services.kdeconnect.Service.Environment = [ "QT_QPA_PLATFORM=xcb" ];
 
     programs.jujutsu = {
@@ -102,6 +114,7 @@ in
 
       settings = {
         autoMemoryEnabled = false;
+        cleanupPeriodDays = 7;
         attribution = {
           commit = "";
           pr = "";
