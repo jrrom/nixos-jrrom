@@ -71,6 +71,7 @@ in
     };
 
     services.kdeconnect.enable = true;
+    systemd.user.services.kdeconnect.Service.Environment = [ "QT_QPA_PLATFORM=xcb" ];
 
     programs.jujutsu = {
       enable = true;
