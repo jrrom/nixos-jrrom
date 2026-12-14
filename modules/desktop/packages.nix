@@ -54,6 +54,7 @@
         blender
         datagrip
         godot
+        gthumb
         intellij-idea
         libreoffice
         logisim-evolution

@@ -84,6 +84,10 @@ in
       package = osConfig.programs.kdeconnect.package;
     };
     systemd.user.services.kdeconnect.Service.Environment = [ "QT_QPA_PLATFORM=xcb" ];
+    xdg.configFile."autostart/org.kde.kdeconnect.daemon.desktop".text = ''
+      [Desktop Entry]
+      Hidden=true
+    '';
 
     programs.jujutsu = {
       enable = true;
