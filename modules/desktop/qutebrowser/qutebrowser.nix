@@ -34,7 +34,8 @@ in
 
         keyBindings.normal = {
           # linkding
-          ",b" = "open -t http://oracle:${toString c.ports.linkding}/bookmarks/new?auto_close&url={url}";
+          ",b" =
+            "open -t http://oracle:${toString c.selfhosted.ports.linkding}/bookmarks/new?auto_close&url={url}";
 
           # mpv
           ",m" = "spawn mpv {url}";
@@ -72,7 +73,7 @@ in
           content.pdfjs = true; # view PDFs in the browser
           completion.height = "30%";
           confirm_quit = [ "downloads" ];
-          url.start_pages = [ c.ports.gatus ];
+          url.start_pages = [ c.selfhosted.ports.gatus ];
           url.default_page = "about:blank";
           editor.command = [
             "emacs"
