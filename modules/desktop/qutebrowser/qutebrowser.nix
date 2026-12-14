@@ -73,13 +73,13 @@ in
           content.pdfjs = true; # view PDFs in the browser
           completion.height = "30%";
           confirm_quit = [ "downloads" ];
-          url.start_pages = [ c.selfhosted.ports.gatus ];
+          url.start_pages = [ "http://oracle:${toString c.selfhosted.ports.gatus}" ];
           url.default_page = "about:blank";
           editor.command = [
             "emacs"
             "+{line}:{column}"
             "{file}"
-          ]; # Ctrl-e
+          ];
         };
       };
     };
