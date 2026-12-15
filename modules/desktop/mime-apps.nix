@@ -10,9 +10,9 @@
         "image/*" = "org.libvips.vipsdisp.desktop";
         "video/*" = "mpv.desktop";
         "audio/*" = "mpv.desktop";
-        "text/html" = "firefox.desktop";
-        "x-scheme-handler/http" = "firefox.desktop";
-        "x-scheme-handler/https" = "firefox.desktop";
+        "text/html" = "org.qutebrowser.qutebrowser.desktop";
+        "x-scheme-handler/http" = "org.qutebrowser.qutebrowser.desktop";
+        "x-scheme-handler/https" = "org.qutebrowser.qutebrowser.desktop";
         "x-scheme-handler/kdrive" = "kDrive.desktop";
         "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
       };

@@ -239,29 +239,6 @@
         "type": "github"
       }
     },
-    "nur": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796825458,
-        "narHash": "sha256-BxQMnlLkJulUkOV2zGMTJ15rUSHXLN1iyRNvxx8vO1k=",
-        "owner": "nix-community",
-        "repo": "NUR",
-        "rev": "ab1598fea4bba795a98d425c7863c4fa1a51ba2c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "NUR",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "disko": "disko",
@@ -274,7 +251,6 @@
         "nixpkgs": "nixpkgs",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
-        "nur": "nur",
         "sops-nix": "sops-nix",
         "terranix": "terranix",
         "umbriel": "umbriel"

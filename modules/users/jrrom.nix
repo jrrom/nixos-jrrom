@@ -104,7 +104,7 @@ in
     };
 
     programs.umbriel.settings.general.autostart = [
-      "firefox"
+      "qutebrowser"
       "strawberry"
       "keepassxc"
       "kDrive"
