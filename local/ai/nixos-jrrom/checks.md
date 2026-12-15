@@ -7,6 +7,7 @@ nix eval .#nixosConfigurations --apply builtins.attrNames               # list h
 nix eval .#nixosConfigurations.<host>.config.<option>                   # a single value
 nix build --no-link .#nixosConfigurations.<host>.config.system.build.toplevel   # whole system
 nix fmt                                                                 # the flake's formatter
+nix eval .#debug.config.constants.<name>                                # a constant (flake-parts option)
 ```
 
 Use `path:.` instead of `.` while new files are still untracked.

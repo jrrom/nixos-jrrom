@@ -42,7 +42,7 @@
       emacs.denoteDir = "~/kDrive/Denote"; # ~ = whoever runs emacs
 
       # --- Selfhosted ---
-      selfhosted = {
+      selfhosted = rec {
         host = "oracle"; # hostName of the machine running the services
 
         # Each of the below gets an entry
@@ -55,7 +55,11 @@
           linkding = 9090;
           ntfy = 2586;
           pdf = 8123;
+          tools = 8124;
+          cyberchef = 8125;
         };
+
+        urls = lib.mapAttrs (_: port: "http://${host}:${toString port}") ports;
       };
     };
   };

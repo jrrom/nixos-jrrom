@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  inherit (config.constants.selfhosted) ports websites;
+  inherit (config.constants.selfhosted) ports urls websites;
   port = name: toString ports.${name};
 
   admin = "jrrom";
@@ -29,7 +29,6 @@ in
     { config, pkgs, ... }:
     let
       host = config.networking.hostName;
-      url = name: "http://${host}:${port name}";
       services = lib.attrNames (removeAttrs ports [ "gatus" ]); # everything except Gatus itself
       inherit (config.sops) placeholder templates;
     in
@@ -59,21 +58,21 @@ in
               lib.mapAttrsToList (name: link: { inherit name link; }) websites
               ++ map (name: {
                 inherit name;
-                link = url name;
+                link = urls.${name};
               }) services;
           };
 
           alerting.ntfy = {
-            url = url "ntfy";
+            url = urls.ntfy;
             inherit topic;
             token = "\${NTFY_TOKEN}";
-            click = url "gatus";
+            click = urls.gatus;
             default-alert.send-on-resolved = true;
           };
 
           endpoints =
             lib.concatLists (lib.mapAttrsToList watch websites)
-            ++ map (name: check name (url name) "2m" up) services;
+            ++ map (name: check name urls.${name} "2m" up) services;
         };
       };
 
@@ -89,7 +88,7 @@ in
         enable = true;
         environmentFile = templates."ntfy.env".path;
         settings = {
-          base-url = url "ntfy";
+          base-url = urls.ntfy;
           listen-http = ":${port "ntfy"}";
           auth-default-access = "deny-all";
           enable-login = true;
@@ -106,7 +105,7 @@ in
         script = ''
           curl -s --retry 10 --retry-connrefused \
             -H "Authorization: Bearer $(cat ${config.sops.secrets.ntfy-token.path})" \
-            -d '{"base_url": "${url "ntfy"}", "topic": "${topic}"}' \
+            -d '{"base_url": "${urls.ntfy}", "topic": "${topic}"}' \
             http://localhost:${port "ntfy"}/v1/account/subscription
         '';
       };
@@ -137,6 +136,29 @@ in
             port = ports.pdf;
           }
         ];
+      };
+
+      # --- it-tools ---
+      services.nginx.virtualHosts.it-tools = {
+        listen = [
+          {
+            addr = "0.0.0.0";
+            port = ports.tools;
+          }
+        ];
+        root = "${pkgs.it-tools}/lib";
+        locations."/".tryFiles = "$uri $uri/ /index.html";
+      };
+
+      # --- CyberChef ---
+      services.nginx.virtualHosts.cyberchef = {
+        listen = [
+          {
+            addr = "0.0.0.0";
+            port = ports.cyberchef;
+          }
+        ];
+        root = "${pkgs.cyberchef}/share/cyberchef";
       };
     };
 }
