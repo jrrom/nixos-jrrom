@@ -32,6 +32,8 @@ in
           w = "https://en.wikipedia.org/wiki/Special:Search?search={}";
         };
 
+        quickmarks = builtins.mapAttrs (name: value: "http://oracle:${toString value}") c.selfhosted.ports;
+
         keyBindings.normal = {
           # linkding
           ",b" =
